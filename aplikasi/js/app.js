@@ -169,6 +169,35 @@ function stopMedia(host) {
   host.innerHTML = '';
 }
 
+// AR.js menempelkan <video id="arjs-video"> ke document.body secara async
+// setelah izin kamera selesai. Bersihkan juga video yang muncul terlambat
+// agar kamera tidak tertinggal di belakang halaman non-AR.
+function stopArVideo(video) {
+  if (!video) return;
+  try { (video.srcObject?.getTracks?.() || []).forEach((track) => track.stop()); } catch (_) { /* noop */ }
+  try { video.pause?.(); } catch (_) { /* noop */ }
+  try { video.srcObject = null; } catch (_) { /* noop */ }
+  video.remove();
+}
+
+function sweepArVideos() {
+  const videos = new Set([
+    ...document.querySelectorAll('#arjs-video, video.ar-video-feed, body > video'),
+  ]);
+  videos.forEach(stopArVideo);
+}
+
+function arRouteActive() {
+  return currentRoute === 'ar' && !!document.getElementById('arStage');
+}
+
+if (typeof MutationObserver === 'function') {
+  new MutationObserver(() => {
+    if (arRouteActive()) return;
+    sweepArVideos();
+  }).observe(document.body, { childList: true, subtree: true });
+}
+
 function bindStageTools(scopeEl, { auto, setAuto, reset, fullscreen }) {
   const btnAuto = scopeEl.querySelector('[data-stage-action="auto"]');
   const btnReset = scopeEl.querySelector('[data-stage-action="reset"]');
@@ -769,11 +798,7 @@ function initARView() {
     window.removeEventListener('camera-error', onCameraError);
     delete document.body.dataset.modelAr;
     delete document.body.dataset.markerFound;
-    document.querySelectorAll('#arjs-video').forEach((v) => {
-      try { (v.srcObject?.getTracks?.() || []).forEach((t) => t.stop()); } catch (_) { /* noop */ }
-      try { v.pause?.(); } catch (_) { /* noop */ }
-      v.remove();
-    });
+    sweepArVideos();
     stopMedia(host);
     try { scene?.pause?.(); } catch (_) { /* noop */ }
   });
@@ -857,6 +882,7 @@ function renderRoute() {
   const { route, known } = parseHash();
   currentRoute = route;
   setActiveNav(route);
+  if (route !== 'ar') sweepArVideos();
   window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
   if (!known) {
     document.title = 'Halaman tidak ditemukan · AR-NetRack';
