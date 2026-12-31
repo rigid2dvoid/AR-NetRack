@@ -1,9 +1,9 @@
-// AR-NetRack — data aset, komponen, dan skenario simulasi.
+// AR-NetRack — data aset dan komponen rack.
 // Angka aset diambil dari blender/laporan_aset.json (mesh final Blender 5.2.3 LTS).
 
 export const PROJECT = {
   name: 'AR-NetRack',
-  tagline: 'Visualisasi rack jaringan 12U dan simulasi troubleshooting berbasis marker Augmented Reality.',
+  tagline: 'Visualisasi rack jaringan 12U dan eksplorasi komponen 3D berbasis marker Augmented Reality.',
   totalTris: 10160,
   totalAset: 7,
   glbKb: 658.5,
@@ -60,7 +60,7 @@ export const ASSETS = [
     dims: '0,483 × 0,169 × 0,044 m',
     glb: 52.6,
     mesh: ['Router'],
-    desc: 'Router 1U dengan port WAN biru, empat port LAN, USB, tombol reset, dan grille ventilasi. Berperan sebagai gerbang keluar-masuk trafik pada topologi simulasi.',
+    desc: 'Router 1U dengan port WAN biru, empat port LAN, USB, tombol reset, dan grille ventilasi. Berperan sebagai gerbang keluar-masuk trafik pada topologi jaringan.',
     specs: ['1 WAN + 4 LAN + USB', 'Grille ventilasi depan', 'LED daya dan status tautan'],
   },
   {
@@ -73,7 +73,7 @@ export const ASSETS = [
     dims: '0,483 × 0,301 × 0,044 m',
     glb: 63.6,
     mesh: ['Server_1U_A', 'Server_1U_B'],
-    desc: 'Server rak 1U dengan empat hot-swap drive bay, panel kontrol, port USB, dan tombol daya bercincin biru. Ditempatkan dua unit untuk mensimulasikan layanan internal.',
+    desc: 'Server rak 1U dengan empat hot-swap drive bay, panel kontrol, port USB, dan tombol daya bercincin biru. Ditempatkan dua unit untuk menyediakan layanan internal.',
     specs: ['4 hot-swap drive bay', 'Panel kontrol + LED status', 'Dua unit di U9 dan U8'],
   },
   {
@@ -107,12 +107,21 @@ export const ASSETS = [
 export const PARTS = [
   {
     id: 'ringkasan',
-    label: 'Ringkasan',
+    label: 'Rak Lengkap',
     mesh: null,
     badge: '12U',
-    title: 'Rak Jaringan 12U',
-    desc: 'Satu rack terpadu berisi 7 jenis aset low-poly: rack, patch panel, switch, router, dua server, access point, dan kabel UTP. Total 10.160 segitiga dengan 17 material.',
-    specs: ['Tinggi total 0,786 m', '10.160 triangle · 658,5 KB GLB', 'Patch panel → switch → router → server'],
+    title: 'Rak Jaringan 12U Lengkap',
+    desc: 'Satu rack terpadu berisi rack 12U, patch panel, switch, router, dua server, access point, dan kabel UTP. Total 10.160 segitiga dengan 17 material.',
+    specs: ['Tinggi total 0,786 m', '10.160 segitiga · 658,5 KB GLB', 'Patch panel → switch → router → server'],
+  },
+  {
+    id: 'rack_12u',
+    label: 'Rack 12U',
+    mesh: ['Rack_12U'],
+    badge: 'Rak',
+    title: 'Rack 12U',
+    desc: 'Kerangka rak 19 inci 12U dengan side panel berventilasi, rel pemasangan, blanking panel U1–U7, dan aksen teal. Menjadi wadah seluruh perangkat pada scene AR.',
+    specs: ['Tinggi opening 12U = 533,4 mm', 'Lebar perangkat 19 inci (482,6 mm)', 'Blanking panel 7U + rel mounting'],
   },
   {
     id: 'patch_panel',
@@ -167,74 +176,5 @@ export const PARTS = [
     title: 'Kabel UTP & Patch Cord',
     desc: 'Lima patch cord pendek menghubungkan patch panel ke switch, dengan warna berbeda agar jalur koneksi mudah dikenali saat presentasi.',
     specs: ['5 patch cord rak', 'Konektor RJ45 + pin emas', 'Aksen biru, teal, amber'],
-  },
-];
-
-export const SCENARIOS = [
-  {
-    id: 'kabel-longgar',
-    code: 'KASUS 01',
-    title: 'Kabel UTP longgar',
-    difficulty: 'Dasar',
-    icon: 'cable',
-    symptoms: [
-      'Lampu link pada port switch 24 mati.',
-      'Perangkat server tidak dapat di-ping dari jaringan.',
-      'Port lain pada switch yang sama tetap normal.',
-    ],
-    question: 'Tindakan pertama yang paling tepat adalah…',
-    options: [
-      'Mengganti seluruh unit switch dengan cadangan.',
-      'Memeriksa konektor UTP di patch panel dan switch, lalu memasang kembali sampai terkunci.',
-      'Mengubah alamat IP server menjadi 169.254.10.20.',
-      'Mematikan access point agar trafik tidak bentrok.',
-    ],
-    correct: 1,
-    explain: 'Gejala hanya terjadi pada satu tautan dan lampu link mati. Periksa kedua ujung kabel UTP — patch panel dan port switch — lalu pastikan konektor terkunci. Ganti kabel bila pin rusak.',
-    lesson: 'Layer 1: cek fisik dan indikator link sebelum masuk ke konfigurasi.',
-  },
-  {
-    id: 'port-salah',
-    code: 'KASUS 02',
-    title: 'Kabel terpasang di port yang salah',
-    difficulty: 'Menengah',
-    icon: 'port',
-    symptoms: [
-      'Lampu link menyala, tetapi klien tidak memperoleh alamat IP.',
-      'Kabel dari router ternyata terpasang di port LAN biasa, bukan port uplink/WAN yang ditentukan.',
-      'Port yang benar masih kosong dan lampunya mati.',
-    ],
-    question: 'Langkah perbaikan yang paling tepat adalah…',
-    options: [
-      'Memindahkan kabel ke port uplink yang benar, lalu memverifikasi kembali konfigurasi dan konektivitas.',
-      'Mengganti antena access point.',
-      'Menghapus semua entri VLAN pada switch.',
-      'Mengganti kabel power rack.',
-    ],
-    correct: 0,
-    explain: 'Link memang menyala karena kabel terhubung secara fisik, tetapi port tujuan salah sehingga trafik tidak mengalir sebagaimana topologi. Pindahkan ke port yang benar dan uji ulang.',
-    lesson: 'Topologi dan penandaan port mencegah salah sambung.',
-  },
-  {
-    id: 'vlan-salah',
-    code: 'KASUS 03',
-    title: 'VLAN tidak sesuai',
-    difficulty: 'Menengah',
-    icon: 'vlan',
-    symptoms: [
-      'PC pada VLAN 10 dapat mengakses switch, tetapi tidak dapat menjangkau server di VLAN 20.',
-      'Lampu link aktif dan alamat IP PC sudah benar.',
-      'Trunk antara switch dan router hanya mengizinkan VLAN 10.',
-    ],
-    question: 'Perbaikan konfigurasi yang paling tepat adalah…',
-    options: [
-      'Menurunkan kecepatan port menjadi 10 Mbps.',
-      'Mengganti kabel LAN dengan kabel straight baru.',
-      'Menambahkan VLAN 20 pada trunk switch–router, lalu menguji ulang lintas VLAN.',
-      'Mematikan kedua server agar tidak ada konflik.',
-    ],
-    correct: 2,
-    explain: 'Secara fisik tautan sehat. Masalah ada di Layer 2: VLAN 20 tidak diizinkan melewati trunk, sehingga paket tidak pernah sampai ke router untuk dirutekan.',
-    lesson: 'Saat link aktif tetapi lintas segmen gagal, periksa VLAN, trunk, dan aturan routing.',
   },
 ];

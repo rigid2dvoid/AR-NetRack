@@ -1,7 +1,7 @@
 #!/usr/bin/env perl
-# Uji fungsional AR-NetRack (16+ kasus) melalui Chrome DevTools Protocol.
+# Uji fungsional AR-NetRack (17 kasus) melalui Chrome DevTools Protocol.
 # Prasyarat: server lokal berjalan di ARN_BASE (default http://localhost:8765)
-# dan Chrome headless dengan --remote-debugging-port=9222.
+# dan Chrome headless dengan --remote-debugging-port=9222 + kamera palsu.
 # Jalankan:  perl uji/uji_fungsional.pl
 use strict;
 use warnings;
@@ -52,36 +52,35 @@ sub method {
     local $/; my $out = <$fh>; close $fh;
     return $out;
 }
-sub go {
-    my ($hash, $wait) = @_;
-    method('Page.navigate', { url => "$base/#/$hash" });
-    for (1 .. 40) {
-        sleep 0.15;
-        my $ready = eval_js('document.readyState');
-        last if $ready eq 'complete' && length($hash) >= 0;
-    }
-    sleep($wait // 0.7);
-}
-sub go_fresh {
-    my ($hash) = @_;
-    method('Page.navigate', { url => "about:blank" });
-    sleep 0.15;
-    method('Page.navigate', { url => "$base/#/$hash" });
+sub nav {
+    my ($url, $wait) = @_;
+    method('Page.navigate', { url => $url });
     for (1 .. 40) {
         sleep 0.15;
         my $ready = eval_js('document.readyState');
         last if $ready eq 'complete';
     }
+    sleep($wait // 0.7);
+}
+sub go {
+    my ($hash, $wait) = @_;
+    nav("$base/#/$hash", $wait);
 }
 sub curl_status {
     my ($path) = @_;
     return `curl -sS -m 5 -o /dev/null -w '%{http_code} %{content_type}' '$base$path' 2>/dev/null`;
 }
-sub curl_ok {
-    my ($path) = @_;
-    my $c = curl_status($path);
-    my ($code) = split / /, $c;
-    return defined $code && $code eq '200';
+sub wait_model {
+    my ($part, $tri_pattern, $tries) = @_;
+    $tries ||= 50;
+    my $last = '';
+    for (1 .. $tries) {
+        sleep 0.25;
+        my $d = eval_json("JSON.stringify({m:document.body.dataset.model3d||'',p:document.body.dataset.modelPart||'',st:document.querySelector('#modelStatus3d')?.textContent||''})");
+        $last = "loaded=" . ($d->{m} // '') . " part=" . ($d->{p} // '') . " status=[" . ($d->{st} // '') . "]";
+        return (1, $last) if ($d->{m} // '') eq 'loaded' && ($d->{p} // '') eq $part && ($d->{st} // '') =~ /$tri_pattern/;
+    }
+    return (0, $last);
 }
 
 emit "AR-NetRack — log uji fungsional";
@@ -100,112 +99,118 @@ emit "";
     my $nf  = `curl -sS -m 5 -o /dev/null -w '%{http_code}' '$base/tidak-ada' 2>/dev/null`;
     check('server_mime_glb_404', $glb =~ /^200 model\/gltf-binary/ && $nf eq '404', "glb=[$glb] 404=[$nf]");
 }
-# 03 beranda
+# 03 halaman awal adalah Mode 3D dengan navigasi ringkas
 {
-    go('beranda', 0.8);
-    my $d = eval_json('JSON.stringify({t:document.title,h:document.querySelector("#view h1")?.textContent.trim(),steps:document.querySelectorAll(".step-card").length,stats:document.querySelectorAll(".stat-card").length,cta:!!document.querySelector("a[href=\\"#/ar\\"]")})');
-    check('beranda_render', ($d->{t} // '') =~ /Beranda/ && length($d->{h} // '') > 10 && ($d->{steps} // 0) >= 4 && $d->{cta},
-        "judul=[$d->{t}] langkah=$d->{steps} stat=$d->{stats} cta=$d->{cta}");
+    nav("$base/", 1.0);
+    my $d = eval_json('JSON.stringify({t:document.title,h:document.querySelector("#view h1")?.textContent.trim()||"",nav:[...document.querySelectorAll("[data-nav-route]")].map(a=>a.dataset.navRoute),videos:document.querySelectorAll("video").length,active:document.querySelector("[data-nav-route].is-active")?.dataset.navRoute||""})');
+    check('default_mode3d', ($d->{t} // '') =~ /Mode 3D/
+        && scalar(@{$d->{nav} || []}) == 3
+        && join(',', @{$d->{nav} || []}) eq '3d,ar,panduan'
+        && ($d->{active} // '') eq '3d'
+        && ($d->{videos} // 0) == 0,
+        "judul=[$d->{t}] nav=" . join(',', @{$d->{nav} || []}) . " aktif=$d->{active} video=$d->{videos}");
 }
-# 04 enam rute utama
+# 04 tiga rute utama
 {
-    my @r = (
-        ['ar', 'Mode AR'], ['3d', 'Mode 3D'], ['detail', 'Detail Objek'],
-        ['simulasi', 'Simulasi'], ['panduan', 'Panduan'], ['beranda', 'Beranda'],
-    );
+    my @r = (['3d', 'Mode 3D'], ['ar', 'Mode AR'], ['panduan', 'Panduan']);
     my (@ok, @bad);
     for my $r (@r) {
         go($r->[0], 0.8);
         my $t = eval_js('document.title');
         my $active = eval_js('document.querySelector("[data-nav-route].is-active")?.dataset.navRoute || ""');
-        if ($t =~ /\Q$r->[1]\E/ && ($active eq $r->[0] || ($r->[0] eq "3d" && $active eq ""))) { push @ok, $r->[0]; }
+        if ($t =~ /\Q$r->[1]\E/ && $active eq $r->[0]) { push @ok, $r->[0]; }
         else { push @bad, "$r->[0](title=$t,active=$active)"; }
     }
-    check('rute_navigasi', scalar(@ok) == 6, "ok=" . join(',', @ok) . (@bad ? " gagal=" . join(',', @bad) : ''));
+    check('tiga_rute_navigasi', scalar(@ok) == 3, "ok=" . join(',', @ok) . (@bad ? " gagal=" . join(',', @bad) : ''));
 }
-# 05 rute tidak dikenal
+# 05 rute lama beranda/simulasi/detail diarahkan ke Mode 3D
 {
-    go('tidak-ada', 0.6);
-    my $d = eval_json('JSON.stringify({nf:!!document.querySelector(".notfound"),txt:document.querySelector(".notfound")?.textContent||"",back:!!document.querySelector(".notfound a[href=\\"#/beranda\\"]")})');
-    check('rute_404_hash', ($d->{nf} // 0) && ($d->{txt} // '') =~ /404/ && ($d->{back} // 0), "notfound=$d->{nf} kembali=$d->{back}");
+    my @legacy = qw(beranda simulasi detail);
+    my (@ok, @bad);
+    for my $h (@legacy) {
+        go($h, 0.6);
+        my $cur = eval_json('JSON.stringify({hash:location.hash,title:document.title,sim:!!document.querySelector("#simRoot")})');
+        if (($cur->{hash} // '') eq '#/3d' && ($cur->{title} // '') =~ /Mode 3D/ && !($cur->{sim} // 0)) { push @ok, $h; }
+        else { push @bad, "$h(hash=$cur->{hash})"; }
+    }
+    check('legacy_hash_redirect', scalar(@ok) == 3, "ok=" . join(',', @ok) . (@bad ? " gagal=" . join(',', @bad) : ''));
 }
-# 06 detail: 7 kartu
-{
-    go('detail', 0.9);
-    my $d = eval_json('JSON.stringify({cards:document.querySelectorAll(".asset-card").length,feature:document.querySelectorAll(".asset-card--feature").length,normal:document.querySelectorAll(".asset-card:not(.asset-card--feature)").length,imgs:[...document.querySelectorAll(".asset-card img")].filter(i=>i.complete&&i.naturalWidth>0).length})');
-    check('detail_tujuh_aset', ($d->{normal} // 0) == 7 && ($d->{feature} // 0) == 1 && ($d->{imgs} // 0) >= 8,
-        "aset=" . ($d->{normal} // 0) . " + rak_lengkap, kartu_total=" . ($d->{cards} // 0) . " gambar_termuat=" . ($d->{imgs} // 0));
-}
-# 07 detail: dialog
-{
-    eval_js('document.querySelector(".asset-card")?.click(); "ok"');
-    sleep(0.4);
-    my $d = eval_json('JSON.stringify({open:document.querySelector("#assetDialog")?.open===true,title:document.querySelector("#dialogTitle")?.textContent||"",specs:document.querySelectorAll("#dialogSpecs li").length,img:document.querySelector("#dialogImg")?.naturalWidth||0})');
-    eval_js('document.querySelector("#dialogClose")?.click(); "ok"');
-    sleep(0.2);
-    my $closed = eval_json('JSON.stringify({open:document.querySelector("#assetDialog")?.open===true})');
-    check('detail_dialog_buka_tutup', ($d->{open} // 0) && length($d->{title} // '') > 3 && ($d->{specs} // 0) >= 2 && !($closed->{open} // 0),
-        "open=$d->{open} judul=[$d->{title}] spesifikasi=$d->{specs} imgW=$d->{img} tutup=" . (!$closed->{open} ? 'ya' : 'tidak'));
-}
-# 08 mode 3d: model termuat
+# 06 Mode 3D: rak lengkap 10.160 segitiga tanpa kamera
 {
     go('3d', 0.5);
-    my $loaded = 0; my $st = '';
-    for (1 .. 50) {
-        sleep 0.25;
-        my $d = eval_json('JSON.stringify({m:document.body.dataset.model3d||"",st:document.querySelector("#modelStatus3d")?.textContent||document.querySelector(".stage-chip")?.textContent||"",scene:!!document.querySelector("a-scene"),canvas:!!document.querySelector("a-scene canvas")})');
-        $st = ($d->{st} // '') . " scene=$d->{scene} canvas=$d->{canvas}";
-        if (($d->{m} // '') eq 'loaded' && ($d->{st} // '') =~ /10\.160/) { $loaded = 1; last; }
-    }
-    check('mode3d_model_10160', $loaded, $st);
+    my ($ok, $st) = wait_model('ringkasan', '10\\.160');
+    my $d = eval_json('JSON.stringify({videos:document.querySelectorAll("video").length,arjs:document.querySelectorAll("#arjs-video").length,marker:!!document.querySelector("a-marker"),scene:!!document.querySelector("a-scene"),canvas:!!document.querySelector("a-scene canvas")})');
+    check('mode3d_rak_lengkap_10160', $ok && ($d->{videos} // 0) == 0 && !($d->{marker} // 0) && ($d->{canvas} // 0),
+        "$st video=$d->{videos} arjs=$d->{arjs} marker=$d->{marker} canvas=$d->{canvas}");
 }
-# 09 inspector 3d
+# 07 Mode 3D: delapan pilihan tampilan
 {
-    my $before = eval_js('document.querySelector(".part-copy h3")?.textContent || ""');
-    eval_js('document.querySelector(".part-tab[data-part=\\"patch_panel\\"]")?.click(); "ok"');
-    sleep 0.4;
+    my $d = eval_json('JSON.stringify({tabs:[...document.querySelectorAll(".part-tab")].map(b=>b.dataset.part),labels:[...document.querySelectorAll(".part-tab")].map(b=>b.textContent.trim()),body:document.querySelector(".inspector .panel-head h2")?.textContent||""})');
+    my $tabs = join(',', @{$d->{tabs} || []});
+    check('mode3d_delapan_pilihan', ($tabs eq 'ringkasan,rack_12u,patch_panel,switch_24,router,server_1u,access_point,kabel_utp') && scalar(@{$d->{tabs} || []}) == 8,
+        "tab=$tabs judul_panel=[$d->{body}]");
+}
+# 08 Mode 3D: pilih Rack 12U standalone
+{
+    eval_js('document.querySelector(".part-tab[data-part=\\"rack_12u\\"]")?.click(); "ok"');
+    my ($ok, $st) = wait_model('rack_12u', '3\\.120');
     my $d = eval_json('JSON.stringify({tab:document.querySelector(".part-tab.is-active")?.dataset.part||"",h3:document.querySelector(".part-copy h3")?.textContent||"",img:document.querySelector(".part-media img")?.getAttribute("src")||""})');
-    check('inspector_3d_patch_panel', ($d->{tab} // '') eq 'patch_panel' && ($d->{h3} // '') =~ /Patch/i && ($d->{h3} // '') ne $before && ($d->{img} // '') =~ /patch_panel/,
-        "tab=$d->{tab} judul=[$d->{h3}] img=$d->{img}");
+    check('mode3d_rack12u_3120', $ok && ($d->{tab} // '') eq 'rack_12u' && ($d->{h3} // '') eq 'Rack 12U' && ($d->{img} // '') =~ /rack_12u/,
+        "$st judul=[$d->{h3}] img=$d->{img}");
 }
-# 10 simulasi intro
+# 09 Mode 3D: pilih Patch Panel
 {
-    go('simulasi', 0.8);
-    my $d = eval_json('JSON.stringify({cases:document.querySelectorAll(".case-preview").length,start:!!document.querySelector("#sim-start"),rules:document.querySelectorAll(".sim-rule").length})');
-    check('simulasi_intro', ($d->{cases} // 0) == 3 && ($d->{start} // 0) && ($d->{rules} // 0) == 3, "kasus=$d->{cases} aturan=$d->{rules}");
+    eval_js('document.querySelector(".part-tab[data-part=\\"patch_panel\\"]")?.click(); "ok"');
+    my ($ok, $st) = wait_model('patch_panel', '1\\.144');
+    my $d = eval_json('JSON.stringify({h3:document.querySelector(".part-copy h3")?.textContent||"",img:document.querySelector(".part-media img")?.getAttribute("src")||"",specs:document.querySelectorAll(".spec-list li").length,stats:document.querySelectorAll(".part-stats span").length})');
+    check('mode3d_patch_panel_1144', $ok && ($d->{h3} // '') =~ /Patch Panel/i && ($d->{img} // '') =~ /patch_panel/ && ($d->{specs} // 0) >= 3 && ($d->{stats} // 0) >= 4,
+        "$st judul=[$d->{h3}] img=$d->{img} spek=$d->{specs} stat=$d->{stats}");
 }
-# 11 simulasi jawaban salah
+# 10 Mode 3D: pilih Access Point
 {
-    eval_js('document.querySelector("#sim-start")?.click(); "ok"');
-    sleep 0.4;
-    eval_js('document.querySelector(".option-btn[data-option=\\"0\\"]")?.click(); "ok"');
-    sleep 0.4;
-    my $d = eval_json('JSON.stringify({wrong:!!document.querySelector(".feedback.is-wrong"),correct:!!document.querySelector(".option-btn.is-correct"),next:!!document.querySelector("#sim-next"),feedback:(document.querySelector(".feedback strong")?.textContent||"")})');
-    check('simulasi_jawaban_salah', ($d->{wrong} // 0) && ($d->{correct} // 0) && ($d->{next} // 0), "wrong=$d->{wrong} kunci=$d->{correct} umpan=[$d->{feedback}]");
+    eval_js('document.querySelector(".part-tab[data-part=\\"access_point\\"]")?.click(); "ok"');
+    my ($ok, $st) = wait_model('access_point', '624');
+    my $d = eval_json('JSON.stringify({h3:document.querySelector(".part-copy h3")?.textContent||"",img:document.querySelector(".part-media img")?.getAttribute("src")||""})');
+    check('mode3d_access_point_624', $ok && ($d->{h3} // '') =~ /Access Point/ && ($d->{img} // '') =~ /access_point/,
+        "$st judul=[$d->{h3}] img=$d->{img}");
 }
-# 12 simulasi lanjut sampai hasil
+# 11 Mode 3D: semua 8 model dapat dimuat bergantian
 {
-    my @ans = (1, 0, 2); my @chosen = (0, 0, 2); # kasus 1 sengaja salah, kasus 2 & 3 benar
-    my $steps = 0;
-    eval_js('document.querySelector("#sim-next")?.click(); "ok"'); sleep 0.35; $steps++;
-    for my $i (1 .. 2) {
-        eval_js("document.querySelector('.option-btn[data-option=\"$chosen[$i]\"]')?.click(); 'ok'");
-        sleep 0.35;
-        eval_js('document.querySelector("#sim-next")?.click(); "ok"');
-        sleep 0.4; $steps++;
+    my @parts = (
+        ['ringkasan', '10\\.160'], ['rack_12u', '3\\.120'], ['patch_panel', '1\\.144'], ['switch_24', '1\\.312'],
+        ['router', '656'], ['server_1u', '812'], ['access_point', '624'], ['kabel_utp', '884'],
+    );
+    my (@ok, @bad);
+    for my $p (@parts) {
+        eval_js("document.querySelector('.part-tab[data-part=\\\"$p->[0]\\\"]')?.click(); 'ok'");
+        my ($ok, $st) = wait_model($p->[0], $p->[1]);
+        if ($ok) { push @ok, $p->[0]; } else { push @bad, "$p->[0]($st)"; }
     }
-    my $d = eval_json('JSON.stringify({res:!!document.querySelector(".sim-result"),score:document.querySelector(".score-ring__text strong")?.textContent||"",chips:document.querySelectorAll(".result-chips .chip").length,review:document.querySelectorAll(".review-list li").length,best:(()=>{try{return localStorage.getItem("arnetrack_best_score_v1")}catch(e){return null}})(),retry:!!document.querySelector("#sim-retry"),titles:[...document.querySelectorAll(".review-list li")].map(x=>x.className)})');
-    check('simulasi_hasil_skor', ($d->{res} // 0) && ($d->{score} // '') eq '67' && ($d->{review} // 0) == 3 && ($d->{best} // '') eq '67' && ($d->{retry} // 0),
-        "hasil=$d->{res} skor=$d->{score}/100 tinjauan=$d->{review} best=$d->{best} kelas=" . join(',', @{$d->{titles} || []}));
+    check('mode3d_semua_model', scalar(@ok) == 8, "ok=" . scalar(@ok) . "/8" . (@bad ? " gagal=" . join('; ', @bad) : ''));
 }
-# 13 simulasi ulangi
+# 12 Mode 3D: tidak ada video kamera maupun elemen AR
 {
-    eval_js('document.querySelector("#sim-retry")?.click(); "ok"');
-    sleep 0.4;
-    my $d = eval_json('JSON.stringify({quiz:!!document.querySelector(".sim-quiz"),res:!!document.querySelector(".sim-result"),counter:document.querySelector(".sim-counter")?.textContent.replace(/\\s+/g," ").trim()||""})');
-    check('simulasi_ulangi_reset', ($d->{quiz} // 0) && !($d->{res} // 0) && ($d->{counter} // '') =~ /1.*3/, "quiz=$d->{quiz} counter=[$d->{counter}]");
+    my $d = eval_json('JSON.stringify({videos:document.querySelectorAll("video").length,arjs:document.querySelectorAll("#arjs-video").length,bodyVideos:document.querySelectorAll("body > video").length,marker:!!document.querySelector("a-marker"),streams:[...document.querySelectorAll("video")].filter(v=>v.srcObject).length})');
+    check('mode3d_tanpa_kamera', ($d->{videos} // 0) == 0 && ($d->{arjs} // 0) == 0 && ($d->{bodyVideos} // 0) == 0 && !($d->{marker} // 0),
+        "video=$d->{videos} arjs=$d->{arjs} bodyVideo=$d->{bodyVideos} marker=$d->{marker} stream=$d->{streams}");
 }
-# 14 panduan + marker
+# 13 Mode AR: marker Hiro dan panel komponen tersedia
+{
+    go('ar', 1.0);
+    my $d = eval_json('JSON.stringify({t:document.title,marker:document.querySelector("a-marker")?.getAttribute("preset")||"",tabs:document.querySelectorAll("#arStage").length?document.querySelectorAll(".part-tab").length:0,scene:!!document.querySelector("a-scene"),fallback:!!document.querySelector("#arFallback")})');
+    check('mode_ar_scene_marker', ($d->{t} // '') =~ /Mode AR/ && ($d->{marker} // '') eq 'hiro' && ($d->{tabs} // 0) == 8 && ($d->{scene} // 0),
+        "judul=[$d->{t}] marker=$d->{marker} tab=$d->{tabs} scene=$d->{scene}");
+}
+# 14 Kembali dari AR ke Mode 3D: tidak ada video kamera tertinggal
+{
+    sleep(1.2);
+    go('3d', 1.0);
+    sleep 1.0;
+    my $d = eval_json('JSON.stringify({route:location.hash,videos:document.querySelectorAll("video").length,arjs:document.querySelectorAll("#arjs-video").length,bodyVideos:document.querySelectorAll("body > video").length,loaded:document.body.dataset.model3d||"",part:document.body.dataset.modelPart||""})');
+    check('ar_cleanup_ke_3d', ($d->{videos} // 0) == 0 && ($d->{arjs} // 0) == 0 && ($d->{bodyVideos} // 0) == 0 && ($d->{loaded} // '') eq 'loaded',
+        "route=$d->{route} video=$d->{videos} arjs=$d->{arjs} bodyVideo=$d->{bodyVideos} model=$d->{loaded} part=$d->{part}");
+}
+# 15 Panduan + marker
 {
     go('panduan', 0.8);
     my $d = eval_json('JSON.stringify({steps:document.querySelectorAll(".guide-step").length,img:document.querySelector("img[src*=\\"marker-hiro\\"]")?.naturalWidth||0,link:!!document.querySelector("a[href*=\\"marker.html\\"]"),faq:document.querySelectorAll(".tip-card").length})');
@@ -213,10 +218,10 @@ emit "";
     check('panduan_marker_lokal', ($d->{steps} // 0) >= 4 && ($d->{img} // 0) > 100 && ($d->{link} // 0) && $mk =~ /^200/ && ($d->{faq} // 0) >= 3,
         "langkah=$d->{steps} markerW=$d->{img} tips=$d->{faq} marker.html=[$mk]");
 }
-# 15 navigasi mobile
+# 16 navigasi mobile
 {
     method('Emulation.setDeviceMetricsOverride', { width => 390, height => 844, deviceScaleFactor => 1, mobile => JSON::PP::true });
-    go('beranda', 0.7);
+    go('3d', 0.7);
     eval_js('document.querySelector("#navToggle")?.click(); "ok"');
     sleep 0.3;
     my $open = eval_json('JSON.stringify({open:document.querySelector("#mainNav")?.classList.contains("is-open"),aria:document.querySelector("#navToggle")?.getAttribute("aria-expanded"),vis:getComputedStyle(document.querySelector("#mainNav")).display})');
@@ -227,7 +232,7 @@ emit "";
     check('navigasi_mobile', ($open->{open} // 0) && ($open->{aria} // '') eq 'true' && ($open->{vis} // '') eq 'flex' && $closed eq '0',
         "buka=$open->{open} aria=$open->{aria} display=$open->{vis} tutup=" . ($closed eq '0' ? 'ya' : 'tidak'));
 }
-# 16 AR fallback tanpa kamera (Chrome terpisah)
+# 17 AR fallback tanpa kamera + delapan GLB lokal
 {
     my $prof = "/tmp/opencode/arn_fallback_prof_" . $$;
     system('rm', '-rf', $prof);
@@ -236,18 +241,16 @@ emit "";
         '--hide-scrollbars', '--window-size=1440,1000', '--virtual-time-budget=9500', '--dump-dom', "$base/#/ar");
     open(my $fh, '-|', @cmd) or die $!;
     local $/; my $dom = <$fh>; close $fh;
+    system('rm', '-rf', $prof);
     my $has_fb = $dom =~ /id="arFallback"/ ? 1 : 0;
     my $hidden = $dom =~ /id="arFallback"[^>]*\bhidden\b/ ? 1 : 0;
     my $err = $dom =~ /id="arStatus"[^>]*data-state="error"/ ? 1 : 0;
     my $cob = $dom =~ /Coba Lagi|Mode 3D/i ? 1 : 0;
-    check('ar_fallback_tanpa_kamera', $has_fb && !$hidden && $err, "fallback=$has_fb hidden=$hidden status_error=$err tombol=$cob");
-}
-# 17 berkas model
-{
     my @files = qw(rack.glb rack_12u.glb patch_panel.glb switch_24.glb router.glb server_1u.glb access_point.glb kabel_utp.glb);
     my @ok;
     for my $f (@files) { my $s = curl_status("/models/$f"); push @ok, $f if $s =~ /^200 model\/gltf-binary/; }
-    check('delapan_glb_lokal', scalar(@ok) == 8, "ok=" . scalar(@ok) . "/8");
+    check('ar_fallback_dan_8_glb', $has_fb && !$hidden && $err && scalar(@ok) == 8,
+        "fallback=$has_fb hidden=$hidden status_error=$err tombol=$cob glb=" . scalar(@ok) . "/8");
 }
 
 emit "";

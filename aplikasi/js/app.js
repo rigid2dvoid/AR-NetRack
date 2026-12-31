@@ -1,10 +1,10 @@
-// AR-NetRack — router hash, tampilan, Mode AR (A-Frame + AR.js), dan Mode 3D.
+// AR-NetRack — router hash, Mode 3D per komponen, dan Mode AR (A-Frame + AR.js).
 import { PROJECT, ASSETS, PARTS } from './data.js';
-import { initSimulator } from './simulator.js';
 import { icon } from './icons.js';
 
 const view = document.getElementById('view');
-const ROUTES = ['beranda', 'ar', '3d', 'detail', 'simulasi', 'panduan'];
+const ROUTES = ['3d', 'ar', 'panduan'];
+const DEFAULT_ROUTE = '3d';
 let cleanup = [];
 let currentRoute = null;
 
@@ -33,10 +33,10 @@ const assetBySlug = Object.fromEntries(ASSETS.map((a) => [a.slug, a]));
 // navigasi & header
 // ---------------------------------------------------------------------------
 function parseHash() {
-  const raw = (window.location.hash || '#/beranda').replace(/^#\/?/, '');
+  const raw = (window.location.hash || `#/${DEFAULT_ROUTE}`).replace(/^#\/?/, '');
   const [pathPart, queryPart = ''] = raw.split('?');
-  const route = pathPart || 'beranda';
-  return { route: ROUTES.includes(route) ? route : 'beranda', known: ROUTES.includes(route), query: new URLSearchParams(queryPart) };
+  const route = pathPart || DEFAULT_ROUTE;
+  return { route, known: ROUTES.includes(route), query: new URLSearchParams(queryPart) };
 }
 
 function navigate(hash) {
@@ -64,41 +64,54 @@ function runCleanup() {
 // ---------------------------------------------------------------------------
 // komponen UI bersama
 // ---------------------------------------------------------------------------
+function partStats(partId) {
+  if (partId === 'ringkasan') {
+    return {
+      tri: PROJECT.totalTris,
+      mats: 17,
+      glb: PROJECT.glbKb,
+      dims: '0,552 × 0,482 × 0,786 m',
+      image: 'rak_lengkap_hero',
+    };
+  }
+  const a = assetBySlug[partId];
+  return a ? {
+    tri: a.tri,
+    mats: a.mats,
+    glb: a.glb,
+    dims: a.dims,
+    image: partId,
+  } : null;
+}
+
 function partBodyHtml(partId) {
   const p = PARTS.find((x) => x.id === partId) || PARTS[0];
-  const slug = p.id === 'ringkasan' ? 'rak_lengkap_depan' : p.id;
-  const a = assetBySlug[p.id];
-  const stats = a ? `
-      <div class="part-stats">
-        <span><b>${fmtNum(a.tri)}</b> segitiga</span>
-        <span><b>${a.mats}</b> material</span>
-        <span><b>${fmtDec(a.glb)}</b> KB GLB</span>
-      </div>` : `
-      <div class="part-stats">
-        <span><b>${fmtNum(PROJECT.totalTris)}</b> segitiga</span>
-        <span><b>17</b> material</span>
-        <span><b>${fmtDec(PROJECT.glbKb)}</b> KB GLB</span>
-      </div>`;
+  const stats = partStats(p.id) || partStats('ringkasan');
   return `
-    <div class="part-media"><img src="assets/renders/${slug}.png" alt="Render 3D ${esc(p.title)}" loading="lazy"></div>
+    <div class="part-media"><img src="assets/renders/${stats.image}.png" alt="Render 3D ${esc(p.title)}" loading="lazy"></div>
     <div class="part-copy">
       <span class="badge badge--teal">${esc(p.badge)}</span>
       <h3>${esc(p.title)}</h3>
       <p>${esc(p.desc)}</p>
       <ul class="spec-list">${p.specs.map((s) => `<li>${icon('check')}<span>${esc(s)}</span></li>`).join('')}</ul>
-      ${stats}
+      <div class="part-stats">
+        <span><b>${fmtNum(stats.tri)}</b> segitiga</span>
+        <span><b>${stats.mats}</b> material</span>
+        <span><b>${fmtDec(stats.glb)}</b> KB GLB</span>
+        <span><b>${esc(stats.dims)}</b></span>
+      </div>
     </div>`;
 }
 
 function inspectorHtml(scope, hint) {
   return `
-    <aside class="inspector panel" aria-label="Panel informasi komponen rack">
+    <aside class="inspector panel" aria-label="Panel eksplorasi komponen rack">
       <div class="panel-head">
         <div>
-          <span class="panel-kicker">Isi rack</span>
-          <h2>Kenali komponennya</h2>
+          <span class="panel-kicker">Pilih tampilan</span>
+          <h2>Komponen rack</h2>
         </div>
-        <span class="badge badge--teal">7 aset</span>
+        <span class="badge badge--teal">${PARTS.length} pilihan</span>
       </div>
       <div class="part-tabs" role="tablist" aria-label="Pilih komponen">
         ${PARTS.map((p) => `<button type="button" class="part-tab${p.id === 'ringkasan' ? ' is-active' : ''}" data-part="${p.id}" role="tab" aria-selected="${p.id === 'ringkasan'}">${esc(p.label)}</button>`).join('')}
@@ -228,271 +241,28 @@ function stageControlsHtml() {
 }
 
 // ---------------------------------------------------------------------------
-// BERANDA
-// ---------------------------------------------------------------------------
-function homeView() {
-  const stats = [
-    { n: PROJECT.totalAset, label: 'Aset 3D low-poly', sub: '7 jenis komponen rack' },
-    { n: fmtNum(PROJECT.totalTris), label: 'Segitiga', sub: 'rack lengkap, terukur di Blender' },
-    { n: fmtDec(PROJECT.glbKb), label: 'KB ukuran GLB', sub: 'siap dimuat di WebAR' },
-    { n: '3', label: 'Skenario troubleshooting', sub: 'kabel · port · VLAN' },
-  ];
-  const steps = [
-    { icon: 'target', title: 'Pindai marker', text: 'Arahkan kamera ke kartu marker Hiro dan izinkan akses kamera. Rack 3D akan muncul di atas marker.' },
-    { icon: 'cube', title: 'Jelajahi rack', text: 'Putar dan zoom model rack 12U. Saat kamera tidak tersedia, Mode 3D menjadi panggung cadangan.' },
-    { icon: 'layers', title: 'Kenali perangkat', text: 'Pilih komponen untuk menyorot mesh di model dan membaca peran, dimensi, serta jumlah segitiganya.' },
-    { icon: 'route', title: 'Latih diagnosis', text: 'Selesaikan tiga kasus troubleshooting, dapatkan skor, dan pelajari alasan setiap tindakan.' },
-  ];
-  const progress = [
-    { name: 'Pemodelan 3D di Blender', state: 'done', text: '7 aset, 10.160 segitiga, ekspor GLB/FBX, render & validasi' },
-    { name: 'Aplikasi WebAR', state: 'done', text: 'Beranda, Mode AR, Mode 3D, Detail, Simulasi, Panduan' },
-    { name: 'Pengujian fungsional', state: 'done', text: 'Lulus 17/17 skenario uji otomatis; deteksi marker Hiro tervalidasi via kamera sintetis' },
-    { name: 'Artikel jurnal JuTISI', state: 'progress', text: 'Naskah tersusun lokal mengikuti template; menunggu registrasi & submit OJS oleh penulis' },
-    { name: 'Registrasi & submit OJS', state: 'todo', text: 'Menunggu akun penulis dan unggahan bukti submit' },
-  ];
-  const stateLabel = { done: 'Selesai', progress: 'Berjalan', todo: 'Berikutnya' };
-  return `
-  <section class="hero container">
-    <div class="hero-copy">
-      <span class="eyebrow">${icon('spark')} Project Besar · Grafika Komputer</span>
-      <h1><span class="grad-text">AR-NetRack</span><br>Rack jaringan di atas <span class="underline-mark">marker</span>.</h1>
-      <p class="lead">Visualisasi rack jaringan 12U dan simulasi troubleshooting berbasis marker Augmented Reality — ditenagai 7 aset low-poly yang dimodelkan di Blender.</p>
-      <div class="hero-actions">
-        <a class="btn btn--primary btn--lg" href="#/ar">${icon('camera')} Mulai Mode AR</a>
-        <a class="btn btn--secondary btn--lg" href="#/3d">${icon('cube')} Mode 3D tanpa kamera</a>
-      </div>
-      <div class="hero-meta">
-        <span class="chip">${icon('check')} Tanpa backend</span>
-        <span class="chip">${icon('check')} Library lokal</span>
-        <a class="chip chip--link" href="#/simulasi">${icon('route')} Coba simulasi ${icon('arrow')}</a>
-      </div>
-    </div>
-    <div class="hero-visual">
-      <div class="hero-stage">
-        <div class="hero-stage__grid" aria-hidden="true"></div>
-        <div class="hero-stage__glow" aria-hidden="true"></div>
-        <img class="hero-render" src="assets/renders/rak_lengkap_hero.png" alt="Render 3D rack jaringan 12U lengkap hasil pemodelan Blender" width="1600" height="1200">
-        <div class="float-card float-card--tl">
-          <span class="float-card__icon">${icon('cube')}</span>
-          <span><strong>7 aset low-poly</strong><small>prosedural · Blender ${icon('arrow')}</small></span>
-        </div>
-        <div class="float-card float-card--bl">
-          <span class="float-card__num">${fmtNum(PROJECT.totalTris)}</span>
-          <span><strong>segitiga</strong><small>${fmtDec(PROJECT.glbKb)} KB · GLB</small></span>
-        </div>
-        <div class="marker-mini">
-          <img src="assets/marker-hiro.jpg" alt="Marker Hiro" width="92" height="92">
-          <span><strong>Marker Hiro</strong><small>siap dicetak</small></span>
-        </div>
-        <div class="hero-tags" aria-label="Teknologi">
-          <span>Blender</span><span>A-Frame</span><span>AR.js</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="container stats-wrap" aria-label="Ringkasan angka proyek">
-    <div class="stats-grid">
-      ${stats.map((s) => `<div class="stat-card"><strong>${s.n}</strong><span>${esc(s.label)}</span><small>${esc(s.sub)}</small></div>`).join('')}
-    </div>
-  </section>
-
-  <section class="section container" id="alur">
-    <div class="section-head">
-      <div>
-        <span class="eyebrow">${icon('route')} Alur pengguna</span>
-        <h2>Dari marker ke <span class="grad-text">diagnosis</span> dalam empat langkah.</h2>
-      </div>
-      <p class="section-note">Satu halaman, tanpa instalasi aplikasi. Pengalaman utama berjalan di browser modern.</p>
-    </div>
-    <div class="step-grid">
-      ${steps.map((s, i) => `
-        <article class="step-card">
-          <div class="step-card__top"><span class="step-card__icon">${icon(s.icon)}</span><span class="step-card__num">0${i + 1}</span></div>
-          <h3>${esc(s.title)}</h3>
-          <p>${esc(s.text)}</p>
-        </article>`).join('')}
-    </div>
-  </section>
-
-  <section class="section container" id="progres">
-    <div class="progress-layout">
-      <div class="panel progress-panel">
-        <div class="panel-head">
-          <div>
-            <span class="panel-kicker">Status proyek</span>
-            <h2>Progres yang bisa ditunjukkan</h2>
-          </div>
-          <span class="badge badge--teal">${icon('spark')} Live</span>
-        </div>
-        <ul class="progress-list">
-          ${progress.map((p) => `
-            <li class="progress-item">
-              <span class="progress-dot progress-dot--${p.state}" aria-hidden="true"></span>
-              <div class="progress-text"><strong>${esc(p.name)}</strong><small>${esc(p.text)}</small></div>
-              <span class="status-tag status-tag--${p.state}">${stateLabel[p.state]}</span>
-            </li>`).join('')}
-        </ul>
-      </div>
-      <aside class="panel about-card">
-        <span class="panel-kicker">Tentang proyek</span>
-        <h2>Dari sketsa menjadi <span class="grad-text">artefak yang berjalan</span>.</h2>
-        <p>Proyek mengembangkan rancangan AR-NetRack menjadi model 3D dan aplikasi WebAR yang dapat diuji. Seluruh aset visual dibuat prosedural dengan skrip Python Blender.</p>
-        <dl class="about-list">
-          <div><dt>Proyek</dt><dd>AR-NetRack — visualisasi rack jaringan 12U dan simulasi troubleshooting</dd></div>
-          <div><dt>Teknologi</dt><dd>Blender · A-Frame · AR.js · JavaScript modular</dd></div>
-          <div><dt>Mode</dt><dd>WebAR marker Hiro, Mode 3D tanpa kamera, inspector, dan simulasi</dd></div>
-          <div><dt>Aset</dt><dd>${PROJECT.totalAset} komponen + rak lengkap · ${fmtNum(PROJECT.totalTris)} segitiga</dd></div>
-        </dl>
-        <div class="about-actions">
-          <a class="btn btn--secondary btn--sm" href="#/detail">${icon('grid')} Lihat 7 aset</a>
-          <a class="btn btn--ghost btn--sm" href="#/panduan">${icon('book')} Panduan</a>
-        </div>
-      </aside>
-    </div>
-  </section>`;
-}
-
-// ---------------------------------------------------------------------------
-// DETAIL OBJEK
-// ---------------------------------------------------------------------------
-function assetCardHtml(a) {
-  return `
-    <article class="asset-card" data-asset="${a.slug}" tabindex="0" role="button" aria-label="Lihat spesifikasi ${esc(a.name)}">
-      <div class="asset-card__media">
-        <span class="asset-card__unit">${esc(a.unit)}</span>
-        <img src="assets/renders/${a.slug}.png" alt="Render 3D ${esc(a.name)}" loading="lazy" width="1000" height="1000">
-      </div>
-      <div class="asset-card__body">
-        <span class="asset-card__cat">${esc(a.category)}</span>
-        <h3>${esc(a.name)}</h3>
-        <p>${esc(a.desc.split('. ')[0])}.</p>
-        <div class="mini-stats">
-          <span><b>${fmtNum(a.tri)}</b> segitiga</span>
-          <span><b>${a.mats}</b> material</span>
-          <span><b>${fmtDec(a.glb)}</b> KB GLB</span>
-        </div>
-        <span class="card-link">Lihat spesifikasi ${icon('arrow')}</span>
-      </div>
-    </article>`;
-}
-
-function detailView() {
-  return `
-  <section class="page-head container">
-    <span class="eyebrow">${icon('grid')} Detail objek</span>
-    <h1>Tujuh aset low-poly, satu <span class="grad-text">rak terpadu</span>.</h1>
-    <p class="lead">Setiap komponen dimodelkan prosedural di Blender 5.2.3 LTS menggunakan skrip <code>build_assets.py</code>, lalu diekspor ke GLB, FBX, dan render PNG. Klik kartu untuk melihat spesifikasi lengkap.</p>
-    <div class="summary-chips">
-      <span class="chip chip--teal">${icon('cube')} 7 aset + rak lengkap</span>
-      <span class="chip">${icon('layers')} 8.552 segitiga (7 aset)</span>
-      <span class="chip">${icon('rack')} 10.160 segitiga (rak lengkap)</span>
-      <span class="chip">${icon('download')} ${fmtDec(589.1)} KB total GLB aset</span>
-    </div>
-  </section>
-
-  <section class="container asset-grid" aria-label="Daftar aset 3D">
-    ${ASSETS.map(assetCardHtml).join('')}
-    <article class="asset-card asset-card--feature" tabindex="0" role="button" data-asset="rak_lengkap" aria-label="Lihat rak lengkap">
-      <div class="asset-card__media asset-card__media--feature">
-        <span class="asset-card__unit">Assembly</span>
-        <img src="assets/renders/rak_lengkap_hero.png" alt="Render rak lengkap 12U dengan perangkat dan kabel" loading="lazy" width="1600" height="1200">
-      </div>
-      <div class="asset-card__body">
-        <span class="asset-card__cat">Rak lengkap</span>
-        <h3>Rack 12U Terpasang</h3>
-        <p>Rak, patch panel, switch, router, dua server, access point, dan lima patch cord dalam satu scene GLB siap AR.</p>
-        <div class="mini-stats">
-          <span><b>${fmtNum(PROJECT.totalTris)}</b> segitiga</span>
-          <span><b>17</b> material</span>
-          <span><b>${fmtDec(PROJECT.glbKb)}</b> KB GLB</span>
-        </div>
-        <span class="card-link">Coba di Mode 3D ${icon('arrow')}</span>
-      </div>
-    </article>
-  </section>
-
-  <section class="container model-cta panel">
-    <div>
-      <span class="eyebrow eyebrow--sm">${icon('cube')} Model siap dipakai</span>
-      <h2>Lihat rak lengkap dari dekat.</h2>
-      <p>Format GLB dipakai langsung oleh A-Frame di Mode AR dan Mode 3D. File <code>.blend</code>, <code>.fbx</code>, dan render tersimpan di folder <code>blender/</code>.</p>
-    </div>
-    <div class="model-cta__actions">
-      <a class="btn btn--primary" href="#/3d">${icon('cube')} Buka Mode 3D</a>
-      <a class="btn btn--secondary" href="#/ar">${icon('camera')} Mode AR</a>
-    </div>
-  </section>
-
-  <dialog class="asset-dialog" id="assetDialog" aria-labelledby="dialogTitle">
-    <button type="button" class="dialog-close" id="dialogClose" aria-label="Tutup detail">${icon('x')}</button>
-    <div class="dialog-media"><img id="dialogImg" src="" alt=""></div>
-    <div class="dialog-body">
-      <span class="badge badge--teal" id="dialogUnit"></span>
-      <span class="asset-card__cat" id="dialogCat"></span>
-      <h2 id="dialogTitle"></h2>
-      <p id="dialogDesc"></p>
-      <ul class="spec-list" id="dialogSpecs"></ul>
-      <div class="dialog-stats" id="dialogStats"></div>
-      <div class="dialog-formats">${icon('info')} Tersedia sebagai <code>.blend</code>, <code>.glb</code>, dan <code>.fbx</code>.</div>
-    </div>
-  </dialog>`;
-}
-
-function initDetailView() {
-  const dialog = document.getElementById('assetDialog');
-  if (!dialog) return;
-  const fill = (slug) => {
-    const a = assetBySlug[slug] || (slug === 'rak_lengkap' ? {
-      name: 'Rack 12U Terpasang', category: 'Assembly', unit: 'Rak lengkap',
-      desc: 'Gabungan model rak 12U, patch panel, switch, router, dua server, access point, dan lima patch cord. Scene ini diekspor sebagai rack.glb untuk AR dan Mode 3D.',
-      specs: ['Tinggi total 0,786 m', '8 objek mesh · 17 material', 'Termasuk 5 patch cord U12 → U11'],
-      tri: PROJECT.totalTris, mats: 17, glb: PROJECT.glbKb, dims: '0,552 × 0,482 × 0,786 m',
-      img: 'assets/renders/rak_lengkap_hero.png',
-    } : null);
-    if (!a) return;
-    document.getElementById('dialogImg').src = a.img || `assets/renders/${slug}.png`;
-    document.getElementById('dialogImg').alt = `Render 3D ${a.name}`;
-    document.getElementById('dialogUnit').textContent = a.unit;
-    document.getElementById('dialogCat').textContent = a.category;
-    document.getElementById('dialogTitle').textContent = a.name;
-    document.getElementById('dialogDesc').textContent = a.desc;
-    document.getElementById('dialogSpecs').innerHTML = a.specs.map((s) => `<li>${icon('check')}<span>${esc(s)}</span></li>`).join('');
-    document.getElementById('dialogStats').innerHTML = `
-      <div><small>Segitiga</small><strong>${fmtNum(a.tri)}</strong></div>
-      <div><small>Material</small><strong>${a.mats}</strong></div>
-      <div><small>Dimensi (P×L×T)</small><strong>${esc(a.dims)}</strong></div>
-      <div><small>Ukuran GLB</small><strong>${fmtDec(a.glb)} KB</strong></div>`;
-    if (typeof dialog.showModal === 'function') dialog.showModal();
-    else dialog.setAttribute('open', '');
-  };
-  document.querySelectorAll('.asset-card').forEach((card) => {
-    const open = () => fill(card.dataset.asset);
-    card.addEventListener('click', open);
-    card.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
-    });
-  });
-  document.getElementById('dialogClose')?.addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', (e) => {
-    const r = dialog.getBoundingClientRect();
-    const outside = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-    if (outside) dialog.close();
-  });
-}
-
-// ---------------------------------------------------------------------------
 // MODE 3D (tanpa kamera)
 // ---------------------------------------------------------------------------
+const PART_MODELS = {
+  ringkasan: 'models/rack.glb',
+  rack_12u: 'models/rack_12u.glb',
+  patch_panel: 'models/patch_panel.glb',
+  switch_24: 'models/switch_24.glb',
+  router: 'models/router.glb',
+  server_1u: 'models/server_1u.glb',
+  access_point: 'models/access_point.glb',
+  kabel_utp: 'models/kabel_utp.glb',
+};
+
 function view3dHtml() {
   return `
   <section class="studio-page container">
     <div class="studio-head">
       <div>
         <span class="eyebrow">${icon('cube')} Mode 3D · tanpa kamera</span>
-        <h1>Rack 12U di <span class="grad-text">panggung digital</span>.</h1>
+        <h1>Pilih komponen, lihat <span class="grad-text">bentuk 3D-nya</span>.</h1>
       </div>
-      <p class="section-note">Tarikh model untuk memutar, gulir untuk zoom. Pilih komponen di panel kanan untuk menyorot mesh-nya.</p>
+      <p class="section-note">Rak lengkap tampil tersusun dan berwarna. Pilih tab komponen di panel kanan untuk mengganti model 3D di panggung dan membaca detailnya. Mode ini tidak mengakses kamera.</p>
     </div>
     <div class="studio-layout">
       <section class="stage stage--3d" id="stage3d" aria-label="Panggung 3D rack jaringan">
@@ -504,7 +274,7 @@ function view3dHtml() {
         <div class="stage-drag-hint">${icon('rotate')} Tarik untuk memutar · gulir untuk zoom</div>
         ${stageControlsHtml()}
       </section>
-      ${inspectorHtml('3d', 'Pilih tab komponen untuk menyorot bagian rack di panggung 3D.')}
+      ${inspectorHtml('3d', 'Klik tab komponen untuk mengganti model 3D di panggung. Mode 3D tidak mengakses kamera.')}
     </div>
   </section>`;
 }
@@ -517,12 +287,12 @@ function init3dView() {
   let model = null;
   let currentPart = 'ringkasan';
   let auto = true;
+  let yaw = -24;
+  let pitch = 0;
 
   host.innerHTML = `
     <a-scene embedded renderer="alpha: true; antialias: true; colorManagement: true" vr-mode-ui="enabled: false" loading-screen="enabled: false">
-      <a-entity id="stageRig" rotation="0 -24 0" scale="1 1 1">
-        <a-entity id="stageRack" gltf-model="url(models/rack.glb)" auto-spin="enabled: true; speed: 0.50"></a-entity>
-      </a-entity>
+      <a-entity id="stageRig" rotation="0 -24 0" scale="1 1 1"></a-entity>
       <a-circle rotation="-90 0 0" radius="0.56" color="#0b1c2e" opacity="0.94" segments="64" position="0 0 0"></a-circle>
       <a-ring rotation="-90 0 0" radius-inner="0.575" radius-outer="0.588" color="#14b8a6" opacity="0.85" segments="72" position="0 0.001 0"></a-ring>
       <a-ring rotation="-90 0 0" radius-inner="0.66" radius-outer="0.664" color="#38bdf8" opacity="0.32" segments="72" position="0 0.001 0"></a-ring>
@@ -534,36 +304,84 @@ function init3dView() {
     </a-scene>`;
 
   const scene = host.querySelector('a-scene');
-  const rack = host.querySelector('#stageRack');
+  let rack = null;
   const rig = host.querySelector('#stageRig');
   const cam = host.querySelector('a-camera');
+  const THREE = window.THREE || window.AFRAME?.THREE;
 
-  rack.addEventListener('model-loaded', () => {
-    model = rack.getObject3D('mesh');
-    if (status) status.textContent = 'Model siap · 10.160 segitiga';
-    highlightPart(model, currentPart);
-    document.body.dataset.model3d = 'loaded';
-  });
-  rack.addEventListener('model-error', () => {
-    if (status) status.textContent = 'Model gagal dimuat — jalankan lewat server lokal';
-  });
+  const fitModelToStage = (object) => {
+    if (!THREE || !object) return;
+    yaw = -24;
+    pitch = 0;
+    rig.object3D.rotation.set(0, 0, 0);
+    rig.object3D.scale.set(1, 1, 1);
+    rack.object3D.rotation.set(0, 0, 0);
+    rack.object3D.position.set(0, 0, 0);
+    rack.object3D.scale.set(1, 1, 1);
+    object.position.set(0, 0, 0);
+    object.scale.set(1, 1, 1);
+    object.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(object);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    const maxDim = Math.max(size.x, size.y, size.z) || 1;
+    const flat = ['patch_panel', 'switch_24', 'router', 'server_1u', 'kabel_utp'].includes(currentPart);
+    const fit = (flat ? 0.92 : 0.78) / maxDim;
+    object.scale.setScalar(fit);
+    object.position.set(-center.x * fit, -box.min.y * fit + 0.02, -center.z * fit);
+    object.updateMatrixWorld(true);
+    rig.setAttribute('rotation', { x: 0, y: yaw, z: 0 });
+  };
+
+  const loadPart = (partId) => {
+    currentPart = partId;
+    if (status) status.textContent = 'Memuat model…';
+    delete document.body.dataset.model3d;
+    document.body.dataset.modelPart = partId;
+    yaw = -24;
+    pitch = 0;
+    rig.setAttribute('rotation', { x: 0, y: yaw, z: 0 });
+    rig.setAttribute('scale', '1 1 1');
+    if (rack) rack.remove();
+    const entity = document.createElement('a-entity');
+    entity.setAttribute('id', 'stageRack');
+    entity.setAttribute('auto-spin', `enabled: ${auto}; speed: 0.50`);
+    entity.addEventListener('model-loaded', () => {
+      if (rack !== entity) return;
+      model = entity.getObject3D('mesh');
+      fitModelToStage(model);
+      if (entity.components['auto-spin']) entity.components['auto-spin'].phase = 0;
+      const stats = partStats(currentPart) || partStats('ringkasan');
+      if (status) status.textContent = `Model siap · ${fmtNum(stats.tri)} segitiga`;
+      document.body.dataset.model3d = 'loaded';
+    });
+    entity.addEventListener('model-error', () => {
+      if (rack !== entity) return;
+      if (status) status.textContent = 'Model gagal dimuat — jalankan lewat server lokal';
+    });
+    rig.appendChild(entity);
+    rack = entity;
+    entity.setAttribute('gltf-model', `url(${PART_MODELS[partId] || PART_MODELS.ringkasan})`);
+  };
 
   bindInspector(stage.parentElement.querySelector('.inspector'), (partId) => {
-    currentPart = partId;
-    highlightPart(model, partId);
+    loadPart(partId);
   });
-  const tools = bindStageTools(stage, {
+
+  bindStageTools(stage, {
     auto: () => auto,
     setAuto: (v) => {
       auto = v;
-      rack.setAttribute('auto-spin', 'enabled', v);
+      rack?.setAttribute('auto-spin', 'enabled', v);
     },
     reset: () => {
       auto = true;
-      rack.setAttribute('auto-spin', 'enabled', true);
-      if (rack.components['auto-spin']) rack.components['auto-spin'].phase = 0;
-      rack.object3D.rotation.set(0, 0, 0);
-      rig.setAttribute('rotation', { x: 0, y: -24, z: 0 });
+      rack?.setAttribute('auto-spin', 'enabled', true);
+      if (rack?.components['auto-spin']) rack.components['auto-spin'].phase = 0;
+      if (rack?.object3D) rack.object3D.rotation.set(0, 0, 0);
+      yaw = -24;
+      pitch = 0;
+      rig.setAttribute('rotation', { x: 0, y: yaw, z: 0 });
       rig.setAttribute('scale', '1 1 1');
       if (cam) cam.setAttribute('position', '0 0.82 1.68');
     },
@@ -571,7 +389,7 @@ function init3dView() {
   });
 
   // drag untuk memutar rig
-  let dragging = false, lastX = 0, lastY = 0, yaw = -24, pitch = 0;
+  let dragging = false, lastX = 0, lastY = 0;
   const onDown = (e) => {
     if (e.target.closest('.stage-toolbar, .stage-topbar')) return;
     dragging = true; lastX = e.clientX; lastY = e.clientY;
@@ -603,6 +421,8 @@ function init3dView() {
   stage.addEventListener('pointercancel', onUp);
   stage.addEventListener('wheel', onWheel, { passive: false });
 
+  loadPart('ringkasan');
+
   addCleanup(() => {
     stage.removeEventListener('pointerdown', onDown);
     stage.removeEventListener('pointermove', onMove);
@@ -610,6 +430,7 @@ function init3dView() {
     stage.removeEventListener('pointercancel', onUp);
     stage.removeEventListener('wheel', onWheel);
     delete document.body.dataset.model3d;
+    delete document.body.dataset.modelPart;
     stopMedia(host);
   });
 }
@@ -812,7 +633,7 @@ function panduanView() {
     { n: '01', title: 'Siapkan marker Hiro', text: 'Cetak halaman marker minimal 8 × 8 cm atau tampilkan di layar perangkat lain. Pastikan seluruh kotak hitam dan tepi putih terlihat utuh.' },
     { n: '02', title: 'Jalankan server lokal', text: 'Dari folder aplikasi, jalankan perintah di samping lalu buka http://localhost:8000 di Chrome, Edge, atau Firefox terbaru. Kamera memerlukan localhost atau HTTPS.' },
     { n: '03', title: 'Pindai marker', text: 'Buka Mode AR dan izinkan kamera. Arahkan kamera ke marker pada jarak ±20–40 cm. Saat pola terdeteksi, chip status berubah menjadi “Marker terdeteksi”.' },
-    { n: '04', title: 'Jelajahi dan uji', text: 'Pilih komponen di panel kanan untuk menyorot perangkat. Jika kamera tidak tersedia, gunakan Mode 3D; semua interaksi inspector tetap berjalan.' },
+    { n: '04', title: 'Jelajahi dan uji', text: 'Di Mode 3D, pilih komponen di panel kanan untuk mengganti model 3D dan membaca detailnya. Kamera hanya diakses saat Anda membuka Mode AR.' },
   ];
   return `
   <section class="page-head container">
@@ -861,34 +682,22 @@ perl serve.pl 8000</code></pre>
 // router utama
 // ---------------------------------------------------------------------------
 const VIEWS = {
-  beranda: { title: 'Beranda', render: homeView, init: () => {} },
-  detail: { title: 'Detail Objek', render: detailView, init: initDetailView },
   '3d': { title: 'Mode 3D', render: view3dHtml, init: init3dView },
   ar: { title: 'Mode AR', render: arView, init: initARView },
-  simulasi: {
-    title: 'Simulasi Troubleshooting',
-    render: () => `<section class="page-head container sim-head"><span class="eyebrow">${icon('route')} Simulasi troubleshooting</span><h1>Satu gejala, satu <span class="grad-text">tindakan tepat</span>.</h1></section><div class="container sim-root" id="simRoot"></div>`,
-    init: () => {
-      const root = document.getElementById('simRoot');
-      const ctrl = initSimulator(root, { navigate });
-      addCleanup(() => ctrl.destroy());
-    },
-  },
   panduan: { title: 'Panduan', render: panduanView, init: () => {} },
 };
 
 function renderRoute() {
   runCleanup();
   const { route, known } = parseHash();
+  if (!known) {
+    window.location.replace('#/3d');
+    return;
+  }
   currentRoute = route;
   setActiveNav(route);
   if (route !== 'ar') sweepArVideos();
   window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
-  if (!known) {
-    document.title = 'Halaman tidak ditemukan · AR-NetRack';
-    view.innerHTML = `<section class="container notfound"><span class="eyebrow">404</span><h1>Halaman tidak ditemukan.</h1><p class="lead">Kembali ke beranda untuk menjelajahi AR-NetRack.</p><a class="btn btn--primary" href="#/beranda">${icon('home')} Ke Beranda</a></section>`;
-    return;
-  }
   const entry = VIEWS[route];
   document.title = `${entry.title} · AR-NetRack`;
   view.innerHTML = entry.render();
