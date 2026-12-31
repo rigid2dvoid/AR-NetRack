@@ -1,0 +1,254 @@
+{
+  "generator": "Blender 5.2.3 LTS",
+  "satuan": "meter",
+  "aset": [
+    {
+      "slug": "rack_12u",
+      "nama": "Rack 12U",
+      "triangles": 3120,
+      "material_count": 8,
+      "materials": [
+        "M_BodyDark",
+        "M_BodyDeep",
+        "M_BodyMid",
+        "M_Metal",
+        "M_MetalDark",
+        "M_PanelBlack",
+        "M_PortDark",
+        "M_Teal"
+      ],
+      "dimensi_m": [
+        0.552,
+        0.41,
+        0.63
+      ],
+      "tinggi_m": 0.63,
+      "lebar_m": 0.552,
+      "glb_kb": 210.4,
+      "fbx_kb": 61.5,
+      "blend_kb": 130.6,
+      "render": "aset_rack_12u.png",
+      "scene": "aset"
+    },
+    {
+      "slug": "patch_panel",
+      "nama": "Patch Panel 24 Port",
+      "triangles": 1144,
+      "material_count": 8,
+      "materials": [
+        "M_BodyDark",
+        "M_BodyMid",
+        "M_Gold",
+        "M_Label",
+        "M_Metal",
+        "M_PanelBlack",
+        "M_PortDark",
+        "M_Teal"
+      ],
+      "dimensi_m": [
+        0.4826,
+        0.0605,
+        0.0444
+      ],
+      "tinggi_m": 0.0444,
+      "lebar_m": 0.4826,
+      "glb_kb": 82.8,
+      "fbx_kb": 34.9,
+      "blend_kb": 109.1,
+      "render": "aset_patch_panel.png",
+      "scene": "aset"
+    },
+    {
+      "slug": "switch_24",
+      "nama": "Switch 24 Port",
+      "triangles": 1312,
+      "material_count": 9,
+      "materials": [
+        "M_BodyDark",
+        "M_Gold",
+        "M_LedAmber",
+        "M_LedGreen",
+        "M_Metal",
+        "M_MetalDark",
+        "M_PanelBlack",
+        "M_PortDark",
+        "M_Teal"
+      ],
+      "dimensi_m": [
+        0.4826,
+        0.1805,
+        0.0444
+      ],
+      "tinggi_m": 0.0444,
+      "lebar_m": 0.4826,
+      "glb_kb": 95.6,
+      "fbx_kb": 37.7,
+      "blend_kb": 112.0,
+      "render": "aset_switch_24.png",
+      "scene": "aset"
+    },
+    {
+      "slug": "router",
+      "nama": "Router",
+      "triangles": 656,
+      "material_count": 10,
+      "materials": [
+        "M_Blue",
+        "M_BodyDark",
+        "M_BodyMid",
+        "M_Gold",
+        "M_Label",
+        "M_LedAmber",
+        "M_LedGreen",
+        "M_Metal",
+        "M_MetalDark",
+        "M_PortDark"
+      ],
+      "dimensi_m": [
+        0.4826,
+        0.1685,
+        0.0444
+      ],
+      "tinggi_m": 0.0444,
+      "lebar_m": 0.4826,
+      "glb_kb": 52.6,
+      "fbx_kb": 32.4,
+      "blend_kb": 106.9,
+      "render": "aset_router.png",
+      "scene": "aset"
+    },
+    {
+      "slug": "server_1u",
+      "nama": "Server 1U",
+      "triangles": 812,
+      "material_count": 11,
+      "materials": [
+        "M_Blue",
+        "M_BodyDark",
+        "M_BodyDeep",
+        "M_BodyMid",
+        "M_Label",
+        "M_LedAmber",
+        "M_LedGreen",
+        "M_Metal",
+        "M_PanelBlack",
+        "M_PortDark",
+        "M_Teal"
+      ],
+      "dimensi_m": [
+        0.4826,
+        0.3012,
+        0.0444
+      ],
+      "tinggi_m": 0.0444,
+      "lebar_m": 0.4826,
+      "glb_kb": 63.6,
+      "fbx_kb": 36.3,
+      "blend_kb": 109.7,
+      "render": "aset_server_1u.png",
+      "scene": "aset"
+    },
+    {
+      "slug": "access_point",
+      "nama": "Access Point WiFi 6",
+      "triangles": 624,
+      "material_count": 6,
+      "materials": [
+        "M_ApWhite",
+        "M_Blue",
+        "M_BodyDark",
+        "M_BodyMid",
+        "M_PortDark",
+        "M_Teal"
+      ],
+      "dimensi_m": [
+        0.2,
+        0.132,
+        0.1607
+      ],
+      "tinggi_m": 0.1607,
+      "lebar_m": 0.2,
+      "glb_kb": 44.5,
+      "fbx_kb": 29.8,
+      "blend_kb": 102.8,
+      "render": "aset_access_point.png",
+      "scene": "aset"
+    },
+    {
+      "slug": "kabel_utp",
+      "nama": "Kabel UTP",
+      "triangles": 884,
+      "material_count": 4,
+      "materials": [
+        "M_ApWhite",
+        "M_BodyMid",
+        "M_CableBlue",
+        "M_Gold"
+      ],
+      "dimensi_m": [
+        0.544,
+        0.1094,
+        0.0195
+      ],
+      "tinggi_m": 0.0195,
+      "lebar_m": 0.544,
+      "glb_kb": 39.6,
+      "fbx_kb": 37.3,
+      "blend_kb": 106.3,
+      "render": "aset_kabel_utp.png",
+      "scene": "aset"
+    }
+  ],
+  "rak_lengkap": {
+    "slug": "rack_12u_lengkap",
+    "nama": "Rak 12U Lengkap (rak + 5 perangkat + AP + kabel)",
+    "triangles": 10160,
+    "material_count": 17,
+    "materials": [
+      "M_ApWhite",
+      "M_Blue",
+      "M_BodyDark",
+      "M_BodyDeep",
+      "M_BodyMid",
+      "M_CableAmber",
+      "M_CableBlue",
+      "M_CableTeal",
+      "M_Gold",
+      "M_Label",
+      "M_LedAmber",
+      "M_LedGreen",
+      "M_Metal",
+      "M_MetalDark",
+      "M_PanelBlack",
+      "M_PortDark",
+      "M_Teal"
+    ],
+    "dimensi_m": [
+      0.552,
+      0.4824,
+      0.7857
+    ],
+    "tinggi_m": 0.7857,
+    "lebar_m": 0.552,
+    "glb_kb": 658.5,
+    "fbx_kb": 193.5,
+    "blend_kb": 197.3,
+    "render": "rak_lengkap_hero.png",
+    "scene": "rak_lengkap",
+    "komponen": [
+      "Rack_12U",
+      "Patch_Panel",
+      "Switch_24_A",
+      "Router",
+      "Server_1U_A",
+      "Server_1U_B",
+      "Access_Point",
+      "Cables"
+    ],
+    "jumlah_objek": 8
+  },
+  "total_triangles_tujuh_aset": 8552,
+  "total_glb_aset_kb": 589.1,
+  "target_triangles_rak": "8000-12000",
+  "catatan": "Semua angka dihitung dari mesh final di Blender setelah modifier diterapkan. Dimensi dalam meter; sumbu X lebar, Y kedalaman, Z tinggi."
+}

@@ -1,0 +1,116 @@
+/home/ega156/staging pengumpulan tugas kuliah/Grafika komputer/Projek-besar/UAS_ARNetRack/blender/scripts/build_assets.py:52: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+INFO Draco is available, use library at /nix/store/d8pqi8vjmrph4qkz7scd5xfw1mfxs60c-blender-5.2.3/lib/blender/5.2/scripts/addons_core/io_scene_gltf2/libbf_intern_draco_bridge.so
+INFO MeshOptimizer is available, use library at /nix/store/d8pqi8vjmrph4qkz7scd5xfw1mfxs60c-blender-5.2.3/lib/blender/5.2/scripts/addons_core/io_scene_gltf2/libbf_intern_meshopt_bridge.so
+11:22:35 | INFO: Starting glTF 2.0 export
+11:22:35 | INFO: Extracting primitive: rack_12u
+11:22:35 | INFO: Primitives created: 8
+11:22:35 | INFO: Finished glTF 2.0 export in 0.03152632713317871 s
+/home/ega156/staging pengumpulan tugas kuliah/Grafika komputer/Projek-besar/UAS_ARNetRack/blender/scripts/build_assets.py:548: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  world.use_nodes = True
+00:03.756  render           | Saved: '/home/ega156/staging pengumpulan tugas kuliah/Grafika komputer/Projek-besar/UAS_ARNetRack/blender/renders/aset_rack_12u.png'
+/home/ega156/staging pengumpulan tugas kuliah/Grafika komputer/Projek-besar/UAS_ARNetRack/blender/scripts/build_assets.py:52: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+
+
+FBX export starting... '/home/ega156/staging pengumpulan tugas kuliah/Grafika komputer/Projek-besar/UAS_ARNetRack/blender/exports/rack_12u.fbx'
+export finished in 0.0085 sec.
+Info: Saved as "rack_12u.blend"
+[ASSET] rack_12u: 3120 tris, 8 mats, 210.4 KB GLB
+11:22:37 | INFO: Starting glTF 2.0 export
+11:22:37 | INFO: Extracting primitive: patch_panel
+11:22:37 | INFO: Primitives created: 8
+11:22:37 | INFO: Finished glTF 2.0 export in 0.02080702781677246 s
+00:04.917  render           | Saved: '/home/ega156/staging pengumpulan tugas kuliah/Grafika komputer/Projek-besar/UAS_ARNetRack/blender/renders/aset_patch_panel.png'
+
+
+FBX export starting... '/home/ega156/staging pengumpulan tugas kuliah/Grafika komputer/Projek-besar/UAS_ARNetRack/blender/exports/patch_panel.fbx'
+export finished in 0.0078 sec.
+Info: Saved as "patch_panel.blend"
+[ASSET] patch_panel: 1144 tris, 8 mats, 82.8 KB GLB
+11:22:38 | INFO: Starting glTF 2.0 export
+11:22:38 | INFO: Extracting primitive: switch_24
+11:22:38 | INFO: Primitives created: 9
+11:22:38 | INFO: Finished glTF 2.0 export in 0.02307915687561035 s
+00:06.218  render           | Saved: '/home/ega156/staging pengumpulan tugas kuliah/Grafika komputer/Projek-besar/UAS_ARNetRack/blender/renders/aset_switch_24.png'
+
+
+FBX export starting... '/home/ega156/staging pengumpulan tugas kuliah/Grafika komputer/Projek-besar/UAS_ARNetRack/blender/exports/switch_24.fbx'
+export finished in 0.0069 sec.
+Info: Saved as "switch_24.blend"
+[ASSET] switch_24: 1312 tris, 9 mats, 95.6 KB GLB
+11:22:39 | INFO: Starting glTF 2.0 export
+11:22:39 | INFO: Extracting primitive: router
+11:22:39 | INFO: Primitives created: 10
+11:22:39 | INFO: Finished glTF 2.0 export in 0.02313518524169922 s
+00:07.174  render           | Saved: '/home/ega156/staging pengumpulan tugas kuliah/Grafika komputer/Projek-besar/UAS_ARNetRack/blender/renders/aset_router.png'
+
+
+FBX export starting... '/home/ega156/staging pengumpulan tugas kuliah/Grafika komputer/Projek-besar/UAS_ARNetRack/blender/exports/router.fbx'
+export finished in 0.0067 sec.
+Info: Saved as "router.blend"
+[ASSET] router: 656 tris, 10 mats, 52.6 KB GLB
+11:22:40 | INFO: Starting glTF 2.0 export
+11:22:40 | INFO: Extracting primitive: server_1u
+11:22:40 | INFO: Primitives created: 11
+11:22:40 | INFO: Finished glTF 2.0 export in 0.025281190872192383 s
+00:08.224  render           | Saved: '/home/ega156/staging pengumpulan tugas kuliah/Grafika komputer/Projek-besar/UAS_ARNetRack/blender/renders/aset_server_1u.png'
+
+
+FBX export starting... '/home/ega156/staging pengumpulan tugas kuliah/Grafika komputer/Projek-besar/UAS_ARNetRack/blender/exports/server_1u.fbx'
+export finished in 0.0086 sec.
+Info: Saved as "server_1u.blend"
+[ASSET] server_1u: 812 tris, 11 mats, 63.6 KB GLB
+11:22:41 | INFO: Starting glTF 2.0 export
+11:22:41 | INFO: Extracting primitive: access_point
+11:22:41 | INFO: Primitives created: 6
+11:22:41 | INFO: Finished glTF 2.0 export in 0.014646053314208984 s
+00:09.134  render           | Saved: '/home/ega156/staging pengumpulan tugas kuliah/Grafika komputer/Projek-besar/UAS_ARNetRack/blender/renders/aset_access_point.png'
+
+
+FBX export starting... '/home/ega156/staging pengumpulan tugas kuliah/Grafika komputer/Projek-besar/UAS_ARNetRack/blender/exports/access_point.fbx'
+export finished in 0.0055 sec.
+Info: Saved as "access_point.blend"
+[ASSET] access_point: 624 tris, 6 mats, 44.5 KB GLB
+11:22:42 | INFO: Starting glTF 2.0 export
+11:22:42 | INFO: Extracting primitive: kabel_utp
+11:22:42 | INFO: Primitives created: 4
+11:22:42 | INFO: Finished glTF 2.0 export in 0.011265277862548828 s
+00:09.834  render           | Saved: '/home/ega156/staging pengumpulan tugas kuliah/Grafika komputer/Projek-besar/UAS_ARNetRack/blender/renders/aset_kabel_utp.png'
+
+
+FBX export starting... '/home/ega156/staging pengumpulan tugas kuliah/Grafika komputer/Projek-besar/UAS_ARNetRack/blender/exports/kabel_utp.fbx'
+export finished in 0.0050 sec.
+Info: Saved as "kabel_utp.blend"
+[ASSET] kabel_utp: 884 tris, 4 mats, 39.6 KB GLB
+11:22:44 | INFO: Starting glTF 2.0 export
+11:22:44 | INFO: Extracting primitive: Access_Point
+11:22:44 | INFO: Primitives created: 6
+11:22:44 | INFO: Extracting primitive: Cables
+11:22:44 | INFO: Primitives created: 4
+11:22:44 | INFO: Extracting primitive: Patch_Panel
+11:22:44 | INFO: Primitives created: 8
+11:22:44 | INFO: Extracting primitive: Rack_12U
+11:22:44 | INFO: Primitives created: 8
+11:22:44 | INFO: Extracting primitive: Router
+11:22:44 | INFO: Primitives created: 10
+11:22:44 | INFO: Extracting primitive: Server_1U_A
+11:22:44 | INFO: Primitives created: 11
+11:22:44 | INFO: Extracting primitive: Server_1U_B
+11:22:44 | INFO: Primitives created: 11
+11:22:44 | INFO: Extracting primitive: Switch_24_A
+11:22:44 | INFO: Primitives created: 9
+11:22:45 | INFO: Finished glTF 2.0 export in 0.0839531421661377 s
+00:20.149  render           | Saved: '/home/ega156/staging pengumpulan tugas kuliah/Grafika komputer/Projek-besar/UAS_ARNetRack/blender/renders/rak_lengkap_hero.png'
+00:25.402  render           | Saved: '/home/ega156/staging pengumpulan tugas kuliah/Grafika komputer/Projek-besar/UAS_ARNetRack/blender/renders/rak_lengkap_depan.png'
+00:31.312  render           | Saved: '/home/ega156/staging pengumpulan tugas kuliah/Grafika komputer/Projek-besar/UAS_ARNetRack/blender/renders/rak_lengkap_wireframe.png'
+
+
+FBX export starting... '/home/ega156/staging pengumpulan tugas kuliah/Grafika komputer/Projek-besar/UAS_ARNetRack/blender/exports/rack_12u_lengkap.fbx'
+export finished in 0.0191 sec.
+Info: Saved as "AR-NetRack_Rack12U_Lengkap.blend"
+[COMBINED] 10160 tris, 17 mats, 658.5 KB GLB, dimensi [0.552, 0.4824, 0.7857]
+[REPORT] saved /home/ega156/staging pengumpulan tugas kuliah/Grafika komputer/Projek-besar/UAS_ARNetRack/blender/laporan_aset.json
+Blender 5.2.3 LTS
+
+Blender quit

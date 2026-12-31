@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marker Hiro · AR-NetRack</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif; color: #0f172a; background: #eef2f7; }
+    .sheet { width: min(760px, calc(100% - 32px)); margin: 28px auto; background: #fff; border-radius: 20px; padding: 32px 36px 28px; box-shadow: 0 20px 60px -30px rgba(15, 23, 42, .4); }
+    header { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; border-bottom: 2px solid #0f172a; padding-bottom: 14px; margin-bottom: 18px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; letter-spacing: -.02em; }
+    .brand span { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: #0b1b2e; color: #2dd4bf; }
+    header p { margin: 0; text-align: right; font-size: .74rem; line-height: 1.5; color: #475569; }
+    h1 { font-size: 1.65rem; letter-spacing: -.03em; margin: 0 0 6px; }
+    .lead { margin: 0 0 18px; font-size: .88rem; color: #475569; line-height: 1.55; }
+    .marker-wrap { border: 1px solid #cbd5e1; border-radius: 14px; padding: 20px; display: grid; place-items: center; background: #fff; }
+    .marker-wrap img { width: min(440px, 100%); aspect-ratio: 1; object-fit: contain; }
+    .meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0 14px; }
+    .meta div { background: #f1f5f9; border-radius: 10px; padding: 10px 12px; }
+    .meta small { display: block; font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; color: #64748b; font-weight: 700; margin-bottom: 2px; }
+    .meta strong { font-size: .82rem; }
+    .note { font-size: .78rem; line-height: 1.55; color: #475569; border-left: 3px solid #14b8a6; padding: 8px 12px; background: #f0fdfa; border-radius: 0 10px 10px 0; margin: 0 0 16px; }
+    .actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-top: 1px solid #e2e8f0; padding-top: 14px; }
+    .actions small { font-size: .72rem; color: #64748b; }
+    button, a.btn { appearance: none; border: 0; cursor: pointer; background: #0f766e; color: #fff; font-weight: 700; font-size: .82rem; border-radius: 9px; padding: 10px 16px; text-decoration: none; display: inline-block; }
+    a.btn { background: #e2e8f0; color: #0f172a; }
+    @media print {
+      @page { size: A4 portrait; margin: 16mm; }
+      body { background: #fff; }
+      .sheet { width: auto; margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
+      .marker-wrap { border: 1px solid #94a3b8; }
+      .marker-wrap img { width: 120mm; height: 120mm; }
+      .actions { display: none; }
+      .meta div { border: 1px solid #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <header>
+      <div class="brand"><span>▤</span> AR-NetRack</div>
+      <p>Project Besar Grafika Komputer<br>AR-NetRack · Marker Hiro</p>
+    </header>
+    <h1>Kartu Marker Hiro</h1>
+    <p class="lead">Cetak halaman ini pada kertas putih dengan skala 100%. Pastikan seluruh kotak hitam dan tepi putih di sekelilingnya tercetak utuh — jangan dipotong terlalu mepet. Tampilkan kartu di permukaan datar dengan pencahayaan merata.</p>
+    <div class="marker-wrap">
+      <img src="assets/marker-hiro.jpg" alt="Marker Hiro AR.js" width="480" height="480">
+    </div>
+    <div class="meta">
+      <div><small>Ukuran cetak</small><strong>± 8–12 cm</strong></div>
+      <div><small>Jarak kamera</small><strong>± 20–40 cm</strong></div>
+      <div><small>Pola</small><strong>Hiro 3×3</strong></div>
+    </div>
+    <p class="note"><strong>Cara pakai:</strong> jalankan server lokal dari folder <code>aplikasi/</code> (<code>perl serve.pl 8000</code>), buka <code>http://localhost:8000</code>, pilih <strong>Mode AR</strong>, izinkan kamera, lalu arahkan kamera ke kartu ini. Jika kamera tidak tersedia, gunakan <strong>Mode 3D</strong> untuk tetap menjelajahi rack.</p>
+    <div class="actions">
+      <button type="button" onclick="window.print()">Cetak halaman ini</button>
+      <small>Marker: AR.js HIRO (marker bawaan) · gambar disimpan lokal di <code>assets/marker-hiro.jpg</code></small>
+      <a class="btn" href="index.html">Kembali ke aplikasi</a>
+    </div>
+  </main>
+</body>
+</html>

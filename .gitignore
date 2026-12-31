@@ -1,0 +1,27 @@
+# Dokumen pribadi dan presentasi
+ppt/
+artikel/
+bukti/
+*.ppt
+*.pptx
+*.pps
+*.ppsx
+*.odp
+*.pdf
+*.doc
+*.docx
+*.zip
+
+# Arsip dan cadangan
+*.blend1
+*.bak
+*~
+
+# Cache dan berkas sementara
+__pycache__/
+*.pyc
+*.tmp
+
+# Berkas sistem/editor
+.DS_Store
+Thumbs.db
