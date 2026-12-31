@@ -38,6 +38,27 @@ Rute lama `#/beranda`, `#/detail`, dan `#/simulasi` otomatis diarahkan ke `#/3d`
 - Format tersedia: `.blend`, `.glb`, `.fbx`, dan render PNG di folder `blender/`.
 - Semua model dibuat prosedural di Blender 5.2.3 LTS dengan `blender/scripts/build_assets.py`.
 
+## Galeri aset 3D
+
+<table>
+  <tr>
+    <td align="center"><img src="blender/renders/rak_lengkap_hero.png" alt="Render rak jaringan 12U lengkap" width="360"><br><b>Rak Lengkap 12U</b><br>10.160 segitiga · 17 material</td>
+    <td align="center"><img src="blender/renders/aset_rack_12u.png" alt="Render Rack 12U" width="240"><br><b>Rack 12U</b><br>3.120 segitiga · 8 material</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="blender/renders/aset_patch_panel.png" alt="Render Patch Panel 24 Port" width="240"><br><b>Patch Panel 24 Port</b><br>1.144 segitiga · 8 material</td>
+    <td align="center"><img src="blender/renders/aset_switch_24.png" alt="Render Switch 24 Port" width="240"><br><b>Switch 24 Port</b><br>1.312 segitiga · 9 material</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="blender/renders/aset_router.png" alt="Render Router" width="240"><br><b>Router</b><br>656 segitiga · 10 material</td>
+    <td align="center"><img src="blender/renders/aset_server_1u.png" alt="Render Server 1U" width="240"><br><b>Server 1U</b><br>812 segitiga · 11 material</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="blender/renders/aset_access_point.png" alt="Render Access Point WiFi 6" width="240"><br><b>Access Point WiFi 6</b><br>624 segitiga · 6 material</td>
+    <td align="center"><img src="blender/renders/aset_kabel_utp.png" alt="Render Kabel UTP" width="240"><br><b>Kabel UTP &amp; Patch Cord</b><br>884 segitiga · 4 material</td>
+  </tr>
+</table>
+
 ## Pengujian
 
 Harness uji fungsional menggunakan Chrome DevTools Protocol:
