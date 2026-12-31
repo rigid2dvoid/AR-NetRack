@@ -22,6 +22,7 @@ export const ASSETS = [
     glb: 210.4,
     mesh: ['Rack_12U'],
     desc: 'Kerangka rak 19 inci 12U dengan side panel berventilasi, rel pemasangan, blanking panel U1–U7, dan aksen teal. Menjadi wadah seluruh perangkat pada scene AR.',
+    role: 'Menjadi rumah dan struktur pemasangan perangkat 19 inci. Menjaga server, switch, router, dan panel tetap tersusun, aman, serta mendapat sirkulasi udara.',
     specs: ['Tinggi opening 12U = 533,4 mm', 'Lebar perangkat 19 inci (482,6 mm)', 'Blanking panel 7U + rel mounting'],
   },
   {
@@ -35,6 +36,7 @@ export const ASSETS = [
     glb: 82.8,
     mesh: ['Patch_Panel'],
     desc: 'Panel distribusi 24 port RJ45 dalam dua baris 12 port, dilengkapi label, pin emas, dan sekrup rak. Menjadi titik terminasi kabel horizontal pada bagian teratas rack.',
+    role: 'Menjadi titik terminasi kabel dari ruangan atau perangkat lain. Memudahkan pengelolaan jalur dan pengujian koneksi tanpa membongkar kabel di switch.',
     specs: ['24 port RJ45 (2 × 12)', 'Tinggi 1U (44,45 mm)', 'Label grup dan pin kontak emas'],
   },
   {
@@ -48,6 +50,7 @@ export const ASSETS = [
     glb: 95.6,
     mesh: ['Switch_24_A'],
     desc: 'Switch akses 24 port RJ45 dengan dua kandang SFP, LED status, dan slot ventilasi pada sisi atas. Menghubungkan patch panel, router, dan server di dalam rack.',
+    role: 'Menghubungkan server dan perangkat dalam satu jaringan lokal (LAN). Meneruskan data berdasarkan alamat MAC serta menyediakan port akses dan uplink.',
     specs: ['24 port RJ45 + 2 SFP', 'LED status hijau/amber', 'Ventilasi atas untuk sirkulasi udara'],
   },
   {
@@ -61,6 +64,7 @@ export const ASSETS = [
     glb: 52.6,
     mesh: ['Router'],
     desc: 'Router 1U dengan port WAN biru, empat port LAN, USB, tombol reset, dan grille ventilasi. Berperan sebagai gerbang keluar-masuk trafik pada topologi jaringan.',
+    role: 'Menjadi gerbang antara jaringan lokal dan jaringan luar/WAN. Mengatur routing antar-subnet atau VLAN serta meneruskan trafik sesuai aturan.',
     specs: ['1 WAN + 4 LAN + USB', 'Grille ventilasi depan', 'LED daya dan status tautan'],
   },
   {
@@ -74,6 +78,7 @@ export const ASSETS = [
     glb: 63.6,
     mesh: ['Server_1U_A', 'Server_1U_B'],
     desc: 'Server rak 1U dengan empat hot-swap drive bay, panel kontrol, port USB, dan tombol daya bercincin biru. Ditempatkan dua unit untuk menyediakan layanan internal.',
+    role: 'Menyediakan layanan jaringan seperti web, file, database, atau aplikasi internal. Terhubung ke switch melalui kabel UTP dan diakses klien melalui jaringan.',
     specs: ['4 hot-swap drive bay', 'Panel kontrol + LED status', 'Dua unit di U9 dan U8'],
   },
   {
@@ -87,6 +92,7 @@ export const ASSETS = [
     glb: 44.5,
     mesh: ['Access_Point'],
     desc: 'Access point dua antena dengan cincin status teal dan slot ventilasi. Diletakkan di atas rack untuk memperluas jangkauan nirkabel klien pada skenario troubleshooting.',
+    role: 'Menghubungkan perangkat nirkabel (Wi-Fi) ke jaringan kabel. Memperluas jangkauan akses di sekitar rack tanpa menarik kabel ke setiap klien.',
     specs: ['Dua antena eksternal', 'Cincin status LED teal', 'Dimensi ringkas 200 × 132 mm'],
   },
   {
@@ -100,6 +106,7 @@ export const ASSETS = [
     glb: 39.6,
     mesh: ['Cables'],
     desc: 'Patch cord UTP dengan dua konektor RJ45, strain-relief boot, dan pin emas. Pada rak lengkap, lima patch cord menghubungkan patch panel U12 ke switch U11.',
+    role: 'Menjadi media fisik transmisi data antar perangkat melalui konektor RJ45, misalnya patch panel ke switch atau switch ke server.',
     specs: ['2 konektor RJ45 + latch', 'Boot peredam tegangan', '5 patch cord pada rak lengkap'],
   },
 ];
@@ -112,6 +119,7 @@ export const PARTS = [
     badge: '12U',
     title: 'Rak Jaringan 12U Lengkap',
     desc: 'Satu rack terpadu berisi rack 12U, patch panel, switch, router, dua server, access point, dan kabel UTP. Total 10.160 segitiga dengan 17 material.',
+    role: 'Menggabungkan seluruh komponen dalam satu rak 12U sebagai gambaran topologi fisik jaringan laboratorium atau server skala kecil.',
     specs: ['Tinggi total 0,786 m', '10.160 segitiga · 658,5 KB GLB', 'Patch panel → switch → router → server'],
   },
   {
