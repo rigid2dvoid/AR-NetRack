@@ -25,8 +25,7 @@ Buka `http://localhost:8000` di browser. Kamera browser memerlukan `localhost` a
 
 ## Halaman dan fitur
 
-- **Mode 3D (`#/3d`)** — halaman utama, tanpa kamera. Rak lengkap tampil tersusun dan berwarna. Panel kanan menyediakan 8 pilihan tampilan: Rak Lengkap, Rack 12U, Patch Panel, Switch, Router, Server 1U, Access Point, dan Kabel UTP. Setiap pilihan memuat model GLB komponen tersebut secara terpisah, lengkap dengan deskripsi, fungsi dalam server, spesifikasi, jumlah segitiga, material, dimensi, dan ukuran GLB. Model dapat diputar, di-zoom, di-reset, dan dibuka layar penuh.
-- **Katalog (`#/katalog`)** — katalog delapan aset 3D beserta gambar, statistik, dan penjelasan fungsi masing-masing komponen di dalam server atau jaringan. Klik kartu untuk membuka komponen itu langsung di Mode 3D.
+- **Mode 3D (`#/3d`)** — halaman utama, tanpa kamera. Rak lengkap tampil tersusun dan berwarna. Panel kanan menyediakan 8 pilihan tampilan: Rak Lengkap, Rack 12U, Patch Panel, Switch, Router, Server 1U, Access Point, dan Kabel UTP. Setiap pilihan memuat model GLB komponen tersebut secara terpisah, lengkap dengan deskripsi, spesifikasi, jumlah segitiga, material, dimensi, dan ukuran GLB. Model dapat diputar, di-zoom, di-reset, dan dibuka layar penuh.
 - **Mode AR (`#/ar`)** — satu-satunya halaman yang mengakses kamera. Menggunakan marker Hiro 3×3 untuk menampilkan rak lengkap. Jika kamera tidak tersedia, tersedia fallback menuju Mode 3D.
 - **Panduan (`#/panduan`)** — langkah penggunaan, marker Hiro, halaman cetak marker, tips, dan cara menjalankan server lokal.
 
