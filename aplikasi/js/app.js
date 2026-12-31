@@ -326,7 +326,9 @@ function init3dView() {
     const center = box.getCenter(new THREE.Vector3());
     const maxDim = Math.max(size.x, size.y, size.z) || 1;
     const flat = ['patch_panel', 'switch_24', 'router', 'server_1u', 'kabel_utp'].includes(currentPart);
-    const fit = (flat ? 0.92 : 0.78) / maxDim;
+    const aspect = stage.clientWidth / Math.max(stage.clientHeight, 1);
+    const narrow = aspect < 0.95;
+    const fit = (flat ? (narrow ? 0.74 : 0.92) : (narrow ? 0.70 : 0.78)) / maxDim;
     object.scale.setScalar(fit);
     object.position.set(-center.x * fit, -box.min.y * fit + 0.02, -center.z * fit);
     object.updateMatrixWorld(true);

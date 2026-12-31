@@ -38,6 +38,10 @@
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
+  width: auto !important;
+  height: auto !important;
+  margin-left: 0 !important;
+  margin-top: 0 !important;
   min-height: 100vh;
   font-family: var(--font);
   color: var(--text);
