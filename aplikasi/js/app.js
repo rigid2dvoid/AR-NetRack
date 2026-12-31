@@ -3,7 +3,7 @@ import { PROJECT, ASSETS, PARTS } from './data.js';
 import { icon } from './icons.js';
 
 const view = document.getElementById('view');
-const ROUTES = ['3d', 'ar', 'panduan'];
+const ROUTES = ['3d', 'katalog', 'ar', 'panduan'];
 const DEFAULT_ROUTE = '3d';
 let cleanup = [];
 let currentRoute = null;
@@ -87,12 +87,14 @@ function partStats(partId) {
 function partBodyHtml(partId) {
   const p = PARTS.find((x) => x.id === partId) || PARTS[0];
   const stats = partStats(p.id) || partStats('ringkasan');
+  const role = p.role || assetBySlug[p.id]?.role || '';
   return `
     <div class="part-media"><img src="assets/renders/${stats.image}.png" alt="Render 3D ${esc(p.title)}" loading="lazy"></div>
     <div class="part-copy">
       <span class="badge badge--teal">${esc(p.badge)}</span>
       <h3>${esc(p.title)}</h3>
       <p>${esc(p.desc)}</p>
+      ${role ? `<p class="part-role"><strong>Fungsi dalam server:</strong> ${esc(role)}</p>` : ''}
       <ul class="spec-list">${p.specs.map((s) => `<li>${icon('check')}<span>${esc(s)}</span></li>`).join('')}</ul>
       <div class="part-stats">
         <span><b>${fmtNum(stats.tri)}</b> segitiga</span>
@@ -421,7 +423,15 @@ function init3dView() {
   stage.addEventListener('pointercancel', onUp);
   stage.addEventListener('wheel', onWheel, { passive: false });
 
-  loadPart('ringkasan');
+  const requestedPart = parseHash().query?.get('part');
+  const startPart = requestedPart && PART_MODELS[requestedPart] ? requestedPart : 'ringkasan';
+  if (startPart !== 'ringkasan') {
+    const startTab = stage.parentElement.querySelector(`.part-tab[data-part="${startPart}"]`);
+    if (startTab) startTab.click();
+    else loadPart('ringkasan');
+  } else {
+    loadPart('ringkasan');
+  }
 
   addCleanup(() => {
     stage.removeEventListener('pointerdown', onDown);
@@ -626,6 +636,67 @@ function initARView() {
 }
 
 // ---------------------------------------------------------------------------
+// KATALOG KOMPONEN
+// ---------------------------------------------------------------------------
+function katalogView() {
+  const featured = `
+    <a class="asset-card asset-card--feature catalog-card" href="#/3d?part=ringkasan" aria-label="Buka rak lengkap di Mode 3D">
+      <div class="asset-card__media asset-card__media--feature">
+        <span class="asset-card__unit">Assembly</span>
+        <img src="assets/renders/rak_lengkap_hero.png" alt="Render rak lengkap 12U" loading="lazy" width="1600" height="1200">
+      </div>
+      <div class="asset-card__body">
+        <span class="asset-card__cat">Rak lengkap</span>
+        <h3>Rak Jaringan 12U Lengkap</h3>
+        <p>Satu rak terpadu berisi rack 12U, patch panel, switch, router, dua server, access point, dan kabel UTP.</p>
+        <p class="catalog-role"><strong>Fungsi dalam server:</strong> Menggabungkan seluruh komponen dalam satu rak 12U sebagai gambaran topologi fisik jaringan laboratorium atau server skala kecil.</p>
+        <div class="mini-stats">
+          <span><b>${fmtNum(PROJECT.totalTris)}</b> segitiga</span>
+          <span><b>17</b> material</span>
+          <span><b>${fmtDec(PROJECT.glbKb)}</b> KB GLB</span>
+          <span><b>0,552 × 0,482 × 0,786 m</b></span>
+        </div>
+        <span class="card-link">Buka di Mode 3D ${icon('arrow')}</span>
+      </div>
+    </a>`;
+  const cards = ASSETS.map((a) => `
+    <a class="asset-card catalog-card" href="#/3d?part=${esc(a.slug)}" aria-label="Buka ${esc(a.name)} di Mode 3D">
+      <div class="asset-card__media">
+        <span class="asset-card__unit">${esc(a.unit)}</span>
+        <img src="assets/renders/${esc(a.slug)}.png" alt="Render 3D ${esc(a.name)}" loading="lazy" width="1000" height="1000">
+      </div>
+      <div class="asset-card__body">
+        <span class="asset-card__cat">${esc(a.category)}</span>
+        <h3>${esc(a.name)}</h3>
+        <p>${esc(a.desc)}</p>
+        <p class="catalog-role"><strong>Fungsi dalam server:</strong> ${esc(a.role || '')}</p>
+        <div class="mini-stats">
+          <span><b>${fmtNum(a.tri)}</b> segitiga</span>
+          <span><b>${a.mats}</b> material</span>
+          <span><b>${fmtDec(a.glb)}</b> KB GLB</span>
+        </div>
+        <span class="card-link">Lihat 3D ${icon('arrow')}</span>
+      </div>
+    </a>`).join('');
+  return `
+  <section class="page-head container">
+    <span class="eyebrow">${icon('grid')} Katalog komponen</span>
+    <h1>Katalog barang <span class="grad-text">rack jaringan</span>.</h1>
+    <p class="lead">Delapan aset 3D yang tersedia beserta fungsi masing-masing komponen di dalam server atau jaringan. Klik kartu untuk membuka modelnya langsung di Mode 3D.</p>
+    <div class="summary-chips">
+      <span class="chip chip--teal">${icon('cube')} 7 aset + rak lengkap</span>
+      <span class="chip">${icon('layers')} 8.552 segitiga (7 aset)</span>
+      <span class="chip">${icon('rack')} 10.160 segitiga (rak lengkap)</span>
+      <span class="chip">${icon('download')} 8 model GLB lokal</span>
+    </div>
+  </section>
+  <section class="container catalog-grid" aria-label="Katalog komponen rack">
+    ${featured}
+    ${cards}
+  </section>`;
+}
+
+// ---------------------------------------------------------------------------
 // PANDUAN
 // ---------------------------------------------------------------------------
 function panduanView() {
@@ -683,6 +754,7 @@ perl serve.pl 8000</code></pre>
 // ---------------------------------------------------------------------------
 const VIEWS = {
   '3d': { title: 'Mode 3D', render: view3dHtml, init: init3dView },
+  katalog: { title: 'Katalog Komponen', render: katalogView, init: () => {} },
   ar: { title: 'Mode AR', render: arView, init: initARView },
   panduan: { title: 'Panduan', render: panduanView, init: () => {} },
 };

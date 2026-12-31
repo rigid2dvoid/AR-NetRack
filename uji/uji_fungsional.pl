@@ -1,5 +1,5 @@
 #!/usr/bin/env perl
-# Uji fungsional AR-NetRack (17 kasus) melalui Chrome DevTools Protocol.
+# Uji fungsional AR-NetRack (19 kasus) melalui Chrome DevTools Protocol.
 # Prasyarat: server lokal berjalan di ARN_BASE (default http://localhost:8765)
 # dan Chrome headless dengan --remote-debugging-port=9222 + kamera palsu.
 # Jalankan:  perl uji/uji_fungsional.pl
@@ -99,20 +99,20 @@ emit "";
     my $nf  = `curl -sS -m 5 -o /dev/null -w '%{http_code}' '$base/tidak-ada' 2>/dev/null`;
     check('server_mime_glb_404', $glb =~ /^200 model\/gltf-binary/ && $nf eq '404', "glb=[$glb] 404=[$nf]");
 }
-# 03 halaman awal adalah Mode 3D dengan navigasi ringkas
+# 03 halaman awal adalah Mode 3D dengan navigasi ringkas tanpa tombol ganda
 {
     nav("$base/", 1.0);
-    my $d = eval_json('JSON.stringify({t:document.title,h:document.querySelector("#view h1")?.textContent.trim()||"",nav:[...document.querySelectorAll("[data-nav-route]")].map(a=>a.dataset.navRoute),videos:document.querySelectorAll("video").length,active:document.querySelector("[data-nav-route].is-active")?.dataset.navRoute||""})');
+    my $d = eval_json('JSON.stringify({t:document.title,h:document.querySelector("#view h1")?.textContent.trim()||"",nav:[...document.querySelectorAll("[data-nav-route]")].map(a=>a.dataset.navRoute),videos:document.querySelectorAll("video").length,active:document.querySelector("[data-nav-route].is-active")?.dataset.navRoute||"",cta:!!document.querySelector(".header-cta")})');
     check('default_mode3d', ($d->{t} // '') =~ /Mode 3D/
         && scalar(@{$d->{nav} || []}) == 3
-        && join(',', @{$d->{nav} || []}) eq '3d,ar,panduan'
-        && ($d->{active} // '') eq '3d'
+        && join(',', @{$d->{nav} || []}) eq 'katalog,ar,panduan'
+        && !($d->{cta} // 0)
         && ($d->{videos} // 0) == 0,
-        "judul=[$d->{t}] nav=" . join(',', @{$d->{nav} || []}) . " aktif=$d->{active} video=$d->{videos}");
+        "judul=[$d->{t}] nav=" . join(',', @{$d->{nav} || []}) . " cta=$d->{cta} video=$d->{videos}");
 }
-# 04 tiga rute utama
+# 04 tiga rute navigasi utama
 {
-    my @r = (['3d', 'Mode 3D'], ['ar', 'Mode AR'], ['panduan', 'Panduan']);
+    my @r = (['katalog', 'Katalog Komponen'], ['ar', 'Mode AR'], ['panduan', 'Panduan']);
     my (@ok, @bad);
     for my $r (@r) {
         go($r->[0], 0.8);
@@ -194,14 +194,33 @@ emit "";
     check('mode3d_tanpa_kamera', ($d->{videos} // 0) == 0 && ($d->{arjs} // 0) == 0 && ($d->{bodyVideos} // 0) == 0 && !($d->{marker} // 0),
         "video=$d->{videos} arjs=$d->{arjs} bodyVideo=$d->{bodyVideos} marker=$d->{marker} stream=$d->{streams}");
 }
-# 13 Mode AR: marker Hiro dan panel komponen tersedia
+# 13 Katalog komponen: 8 kartu, 8 fungsi, gambar
+{
+    go('katalog', 0.8);
+    my $d = eval_json('JSON.stringify({cards:document.querySelectorAll(".catalog-card").length,roles:document.querySelectorAll(".catalog-role").length,img:document.querySelector(".catalog-card img")?.naturalWidth||0,title:document.title,active:document.querySelector("[data-nav-route].is-active")?.dataset.navRoute||"",sample:document.querySelector(".catalog-role")?.textContent||""})');
+    check('katalog_komponen', ($d->{cards} // 0) == 8 && ($d->{roles} // 0) == 8 && ($d->{img} // 0) > 100
+        && ($d->{title} // '') =~ /Katalog Komponen/ && ($d->{active} // '') eq 'katalog'
+        && ($d->{sample} // '') =~ /Fungsi dalam server/,
+        "kartu=$d->{cards} fungsi=$d->{roles} gambar=$d->{img} judul=[$d->{title}]");
+}
+# 14 Katalog -> klik Patch Panel membuka Mode 3D komponen tersebut
+{
+    eval_js('document.querySelector(".catalog-card[href*=\\"patch_panel\\"]")?.click(); "ok"');
+    sleep(1.0);
+    my ($ok, $st) = wait_model('patch_panel', '1\\.144');
+    my $d = eval_json('JSON.stringify({hash:location.hash,h3:document.querySelector(".part-copy h3")?.textContent||"",role:document.querySelector(".part-role")?.textContent||"",videos:document.querySelectorAll("video").length})');
+    check('katalog_ke_mode3d_part', $ok && ($d->{hash} // '') =~ /3d\?part=patch_panel/ && ($d->{h3} // '') =~ /Patch Panel/i
+        && ($d->{role} // '') =~ /Fungsi dalam server/ && ($d->{videos} // 0) == 0,
+        "$st hash=$d->{hash} judul=[$d->{h3}] video=$d->{videos}");
+}
+# 15 Mode AR: marker Hiro dan panel komponen tersedia
 {
     go('ar', 1.0);
     my $d = eval_json('JSON.stringify({t:document.title,marker:document.querySelector("a-marker")?.getAttribute("preset")||"",tabs:document.querySelectorAll("#arStage").length?document.querySelectorAll(".part-tab").length:0,scene:!!document.querySelector("a-scene"),fallback:!!document.querySelector("#arFallback")})');
     check('mode_ar_scene_marker', ($d->{t} // '') =~ /Mode AR/ && ($d->{marker} // '') eq 'hiro' && ($d->{tabs} // 0) == 8 && ($d->{scene} // 0),
         "judul=[$d->{t}] marker=$d->{marker} tab=$d->{tabs} scene=$d->{scene}");
 }
-# 14 Kembali dari AR ke Mode 3D: tidak ada video kamera tertinggal
+# 16 Kembali dari AR ke Mode 3D: tidak ada video kamera tertinggal
 {
     sleep(1.2);
     go('3d', 1.0);
@@ -210,7 +229,7 @@ emit "";
     check('ar_cleanup_ke_3d', ($d->{videos} // 0) == 0 && ($d->{arjs} // 0) == 0 && ($d->{bodyVideos} // 0) == 0 && ($d->{loaded} // '') eq 'loaded',
         "route=$d->{route} video=$d->{videos} arjs=$d->{arjs} bodyVideo=$d->{bodyVideos} model=$d->{loaded} part=$d->{part}");
 }
-# 15 Panduan + marker
+# 17 Panduan + marker
 {
     go('panduan', 0.8);
     my $d = eval_json('JSON.stringify({steps:document.querySelectorAll(".guide-step").length,img:document.querySelector("img[src*=\\"marker-hiro\\"]")?.naturalWidth||0,link:!!document.querySelector("a[href*=\\"marker.html\\"]"),faq:document.querySelectorAll(".tip-card").length})');
@@ -218,7 +237,7 @@ emit "";
     check('panduan_marker_lokal', ($d->{steps} // 0) >= 4 && ($d->{img} // 0) > 100 && ($d->{link} // 0) && $mk =~ /^200/ && ($d->{faq} // 0) >= 3,
         "langkah=$d->{steps} markerW=$d->{img} tips=$d->{faq} marker.html=[$mk]");
 }
-# 16 navigasi mobile
+# 18 navigasi mobile
 {
     method('Emulation.setDeviceMetricsOverride', { width => 390, height => 844, deviceScaleFactor => 1, mobile => JSON::PP::true });
     go('3d', 0.7);
@@ -232,7 +251,7 @@ emit "";
     check('navigasi_mobile', ($open->{open} // 0) && ($open->{aria} // '') eq 'true' && ($open->{vis} // '') eq 'flex' && $closed eq '0',
         "buka=$open->{open} aria=$open->{aria} display=$open->{vis} tutup=" . ($closed eq '0' ? 'ya' : 'tidak'));
 }
-# 17 AR fallback tanpa kamera + delapan GLB lokal
+# 19 AR fallback tanpa kamera + delapan GLB lokal
 {
     my $prof = "/tmp/opencode/arn_fallback_prof_" . $$;
     system('rm', '-rf', $prof);
