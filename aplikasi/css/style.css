@@ -620,14 +620,22 @@ code {
 /* inspector */
 .inspector { display: flex; flex-direction: column; max-height: min(68vh, 680px); min-height: 600px; padding: 20px; }
 .inspector .panel-head { margin-bottom: 12px; }
-.part-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 14px; }
+.part-tabs { display: grid; grid-template-columns: 1fr; gap: 6px; margin-bottom: 12px; }
 .part-tab {
-  cursor: pointer; padding: 6px 10px; border-radius: 8px; font-size: 0.72rem; font-weight: 600;
-  color: #9fb7d0; background: rgba(125, 170, 215, 0.06); border: 1px solid var(--line);
-  transition: background 0.16s, color 0.16s, border-color 0.16s;
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  cursor: pointer; padding: 9px 14px; border-radius: 10px;
+  font-size: 0.95rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; text-align: left;
+  color: #c7d8ea; background: rgba(125, 170, 215, 0.06); border: 1px solid var(--line);
+  transition: background 0.16s, color 0.16s, border-color 0.16s, box-shadow 0.16s;
 }
+.part-tab::after { content: "→"; font-size: 0.9rem; font-weight: 600; color: var(--dim); transition: color 0.16s, transform 0.16s; }
 .part-tab:hover { color: #fff; background: rgba(125, 170, 215, 0.13); }
-.part-tab.is-active { color: #cbfff8; background: rgba(20, 184, 166, 0.15); border-color: rgba(45, 212, 191, 0.36); }
+.part-tab:hover::after { color: #fff; transform: translateX(2px); }
+.part-tab.is-active {
+  color: #eafffb; background: linear-gradient(90deg, rgba(20, 184, 166, 0.22), rgba(20, 184, 166, 0.07));
+  border-color: rgba(45, 212, 191, 0.50); box-shadow: inset 3px 0 0 var(--teal-2);
+}
+.part-tab.is-active::after { content: "●"; color: var(--teal-2); font-size: 0.62rem; transform: none; }
 .part-body { overflow-y: auto; padding-right: 3px; flex: 1; scrollbar-width: thin; scrollbar-color: rgba(125, 170, 215, 0.3) transparent; }
 .part-body::-webkit-scrollbar { width: 6px; }
 .part-body::-webkit-scrollbar-thumb { background: rgba(125, 170, 215, 0.28); border-radius: 99px; }

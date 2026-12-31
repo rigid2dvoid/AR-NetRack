@@ -154,25 +154,25 @@ emit "";
 {
     eval_js('document.querySelector(".part-tab[data-part=\\"rack_12u\\"]")?.click(); "ok"');
     my ($ok, $st) = wait_model('rack_12u', '3\\.120');
-    my $d = eval_json('JSON.stringify({tab:document.querySelector(".part-tab.is-active")?.dataset.part||"",h3:document.querySelector(".part-copy h3")?.textContent||"",img:document.querySelector(".part-media img")?.getAttribute("src")||""})');
-    check('mode3d_rack12u_3120', $ok && ($d->{tab} // '') eq 'rack_12u' && ($d->{h3} // '') eq 'Rack 12U' && ($d->{img} // '') =~ /rack_12u/,
-        "$st judul=[$d->{h3}] img=$d->{img}");
+    my $d = eval_json('JSON.stringify({tab:document.querySelector(".part-tab.is-active")?.dataset.part||"",h3:document.querySelector(".part-copy h3")?.textContent||"",preview:!!document.querySelector(".part-body .part-media"),role:document.querySelector(".part-role")?.textContent||""})');
+    check('mode3d_rack12u_3120', $ok && ($d->{tab} // '') eq 'rack_12u' && ($d->{h3} // '') eq 'Rack 12U' && !($d->{preview} // 0) && ($d->{role} // '') =~ /Fungsi dalam server/,
+        "$st judul=[$d->{h3}] preview=$d->{preview}");
 }
 # 09 Mode 3D: pilih Patch Panel
 {
     eval_js('document.querySelector(".part-tab[data-part=\\"patch_panel\\"]")?.click(); "ok"');
     my ($ok, $st) = wait_model('patch_panel', '1\\.144');
-    my $d = eval_json('JSON.stringify({h3:document.querySelector(".part-copy h3")?.textContent||"",img:document.querySelector(".part-media img")?.getAttribute("src")||"",specs:document.querySelectorAll(".spec-list li").length,stats:document.querySelectorAll(".part-stats span").length})');
-    check('mode3d_patch_panel_1144', $ok && ($d->{h3} // '') =~ /Patch Panel/i && ($d->{img} // '') =~ /patch_panel/ && ($d->{specs} // 0) >= 3 && ($d->{stats} // 0) >= 4,
-        "$st judul=[$d->{h3}] img=$d->{img} spek=$d->{specs} stat=$d->{stats}");
+    my $d = eval_json('JSON.stringify({h3:document.querySelector(".part-copy h3")?.textContent||"",preview:!!document.querySelector(".part-body .part-media"),specs:document.querySelectorAll(".spec-list li").length,stats:document.querySelectorAll(".part-stats span").length,role:document.querySelector(".part-role")?.textContent||""})');
+    check('mode3d_patch_panel_1144', $ok && ($d->{h3} // '') =~ /Patch Panel/i && !($d->{preview} // 0) && ($d->{specs} // 0) >= 3 && ($d->{stats} // 0) >= 4 && ($d->{role} // '') =~ /Fungsi dalam server/,
+        "$st judul=[$d->{h3}] preview=$d->{preview} spek=$d->{specs} stat=$d->{stats}");
 }
 # 10 Mode 3D: pilih Access Point
 {
     eval_js('document.querySelector(".part-tab[data-part=\\"access_point\\"]")?.click(); "ok"');
     my ($ok, $st) = wait_model('access_point', '624');
-    my $d = eval_json('JSON.stringify({h3:document.querySelector(".part-copy h3")?.textContent||"",img:document.querySelector(".part-media img")?.getAttribute("src")||""})');
-    check('mode3d_access_point_624', $ok && ($d->{h3} // '') =~ /Access Point/ && ($d->{img} // '') =~ /access_point/,
-        "$st judul=[$d->{h3}] img=$d->{img}");
+    my $d = eval_json('JSON.stringify({h3:document.querySelector(".part-copy h3")?.textContent||"",preview:!!document.querySelector(".part-body .part-media")})');
+    check('mode3d_access_point_624', $ok && ($d->{h3} // '') =~ /Access Point/ && !($d->{preview} // 0),
+        "$st judul=[$d->{h3}] preview=$d->{preview}");
 }
 # 11 Mode 3D: semua 8 model dapat dimuat bergantian
 {

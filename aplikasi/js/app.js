@@ -89,7 +89,6 @@ function partBodyHtml(partId) {
   const stats = partStats(p.id) || partStats('ringkasan');
   const role = p.role || assetBySlug[p.id]?.role || '';
   return `
-    <div class="part-media"><img src="assets/renders/${stats.image}.png" alt="Render 3D ${esc(p.title)}" loading="lazy"></div>
     <div class="part-copy">
       <span class="badge badge--teal">${esc(p.badge)}</span>
       <h3>${esc(p.title)}</h3>
@@ -274,7 +273,6 @@ function view3dHtml() {
           <span class="stage-chip stage-chip--muted" id="modelStatus3d">Memuat model…</span>
         </div>
         <div class="stage-drag-hint">${icon('rotate')} Tarik untuk memutar · gulir untuk zoom</div>
-        ${stageControlsHtml()}
       </section>
       ${inspectorHtml('3d', 'Klik tab komponen untuk mengganti model 3D di panggung. Mode 3D tidak mengakses kamera.')}
     </div>
@@ -479,7 +477,6 @@ function arView() {
           </div>
         </div>
         <div class="stage-drag-hint stage-drag-hint--ar">${icon('target')} Dekatkan kamera ke marker Hiro sampai pola terdeteksi</div>
-        ${stageControlsHtml()}
       </section>
       ${inspectorHtml('ar', 'Pilih komponen untuk menyorot bagian rack dan membaca detailnya.')}
     </div>
